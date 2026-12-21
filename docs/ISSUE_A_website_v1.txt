@@ -1,0 +1,240 @@
+Website Issue A (NEW repo hasan38171/synthlink-website): SynthLink public website v1 - 9 English pages + Chinese home,
+phone-first, SEO and AI-search ready, live on synthlinkglobal.com
+
+Owner: HASAN · 21 Dec 2026
+Merge only when CI is green. No student data in the repo: results show company, role and outcome only, never names.
+Design reference: folder `synthlink-design-reference/` at the repo root (added by the owner). Read its README.md first.
+It holds one static HTML render per page (header and footer filled in), 11 logo PNGs, the SynthLink mark and favicon,
+and brand/tokens.json. Rebuild it in Next.js; match layout, spacing, colours, type and copy closely. Do not ship the
+render files themselves.
+Suggested PRs: PR 1 = Parts 1-4 + 8 + 10 + 11 + 12 (site, pages, config, CI). PR 2 = Parts 5-7 + 9 (forms, SEO/GEO,
+Chinese home, legal pages). Each PR gets its own Vercel preview link.
+
+====================================================================
+PART 1 - STACK, HOSTING, DOMAIN
+====================================================================
+- Next.js (App Router, current stable) + TypeScript + Tailwind CSS. Put the colours, radii and sizes from
+  brand/tokens.json into the Tailwind theme; no colour values outside the theme.
+- Every page is statically generated. Nothing a visitor or a search engine needs may depend on client-side JavaScript.
+  Client components only for: phone menu, hours calculator, Wall of Wins filters, forms.
+- Fonts: Inter (headings, 600-800) and Geist (body, 400-700), self-hosted with next/font. Chinese uses system fonts
+  only: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif. Never download Chinese web fonts.
+- NO Google runtime services anywhere (no Google Fonts CDN, Analytics, Tag Manager, reCAPTCHA, Maps, YouTube embeds):
+  they are blocked in mainland China, where partner agencies and parents open the site. Optional analytics: Vercel
+  Web Analytics (cookie-free).
+- Hosting: Vercel (owner's account). Preview deployment for every PR; production from `main`.
+- Domain: https://synthlinkglobal.com is canonical. www.synthlinkglobal.com -> 301 to the apex. DNS stays at Hostinger;
+  the owner adds the records Vercel shows.
+
+====================================================================
+PART 2 - ROUTES (reference file -> route)
+====================================================================
+  pages/home.html          -> /
+  pages/services.html      -> /services
+  pages/how-it-works.html  -> /how-it-works
+  pages/wall-of-wins.html  -> /wall-of-wins
+  pages/agencies.html      -> /agencies
+  pages/blog.html          -> /blog          (index only in v1, see Part 4)
+  pages/faq.html           -> /faq
+  pages/about.html         -> /about
+  pages/contact.html       -> /contact
+  pages/zh-home.html       -> /zh            (Chinese home, Part 9)
+  new                      -> /privacy, /refund-policy (Part 7), custom 404 page in the same style
+Anchors used by links: /contact#start, /agencies#partner-form, /services#packages, /services#checks, /faq#<group>.
+Not in v1 (links hidden until the config has a URL): Terms of service, Partner terms.
+
+====================================================================
+PART 3 - SHARED PARTS
+====================================================================
+Header (every page)
+- Announcement bar (deep green): "Free: 5 sample positions matched to your requirements, within 48 hours." + "Get yours ->"
+  to /contact#start.
+- Logo (mark + "SynthLink") to /. Nav: Services, How it works, Wall of Wins, For agencies, Blog, FAQ; current page in
+  green, weight 600. Language link: "中文" on English pages -> /zh; "English" on /zh -> /.
+- WhatsApp and WeChat chips + green pill "Get 5 free positions" (-> /contact#start).
+- Breakpoints: below 760 px = logo + language + menu button (44x44, aria-expanded, Esc closes) that opens a panel with
+  the nav, WhatsApp, WeChat and the CTA; 760-1359 px = nav + language + CTA; 1360 px and up = also the WhatsApp and
+  WeChat chips. The header must never overflow (check 760, 1024, 1280, 1366, 1440).
+- Header sticks to the top on scroll (it does not in the render).
+Footer (every page): as in the reference - mark, tagline, WhatsApp / WeChat / Email chips, Services / Company / Legal
+  columns, bottom line "© <year> SynthLink · <legalName> · <registeredAddress>" and the endorsement disclaimer.
+Floating "Chat with us" button (bottom-right, every page, 56 px, respects safe-area insets on iPhone): opens
+  https://wa.me/<whatsappNumber digits>?text=<whatsappMessage> when the number is set, else /contact.
+WhatsApp and WeChat icons: use the official brand marks (e.g. from the `simple-icons` package) and follow each brand's
+  usage rules. The generic icons in the render are stand-ins.
+
+====================================================================
+PART 4 - SITE CONFIG AND CONTENT FILES (owner edits these, no code changes)
+====================================================================
+`site.config.ts` - every value may be empty. RULE: an empty value hides the element that uses it. Square-bracket
+placeholders from the render ([WECHAT ID], [SETUP FEE], ...) must NEVER appear on the live site.
+  whatsappNumber (E.164, e.g. +85212345678) · whatsappMessage (default chat text)
+  wechatId · wechatQrImage (path in /public) · email
+  legalName · registeredAddress · officeLocations
+  replyHours · timeZone · replyTime (partner form) · startTimeline (FAQ "How soon do submissions start?")
+  setupFee (display string, e.g. "US$100") · refundTime (e.g. "7 working days")
+  counters: { offers, interviews, referralsAgreed, studentsServed } - numbers or null; show only the filled ones;
+            hide the whole row when all are null · countersCaption (e.g. "Counted from our records · December 2026")
+  lastUpdated (shown under "What is SynthLink?", e.g. "December 2026")
+  social: { xiaohongshu, wechatOfficialAccount, zhihu, linkedin } - footer links + JSON-LD sameAs when set
+  termsUrl, partnerTermsUrl - footer links only when set
+  privacyRetention (Part 7)
+`content/results.ts`
+  cases: the 4 result cards on Home and Wall of Wins (Deluxe written offer; Citi 3rd round; Wolverine Trading 2nd
+         round; JPMorgan Chase 1st round), each with role, result, tags { market, service, visa } (unknown = empty).
+  recentResults: rows for the "Recent results log" table { date, result, role, company, market, service }; empty
+         cells show "—".
+  referralCompanies, interviewCompanies: the two name lists exactly as in the reference.
+  logos: the 11 files in /logos with company name and display height (Part 10).
+  studentMessages: [] and videos: [] - each section renders ONLY when its list has items. Designs when they appear:
+         messages = masonry wall of screenshot cards (CSS columns, ~280 px, rounded 20 px, white with 1 px line);
+         videos = 3-column cards, 16:9 cover + "<initial> · <role> · <company>", video opens in a light box from a file
+         or a link (no YouTube embed).
+`content/blog/` - MDX posts (Issue C adds them). /blog lists published posts only. With zero posts, show the hero,
+  the line "Our first articles are on the way." and the "Also in Chinese on Zhihu, Xiaohongshu and WeChat" band; hide
+  search and category chips. No card may link to a page that does not exist.
+
+====================================================================
+PART 5 - CONTENT RULES (customer-facing text)
+====================================================================
+- Copy = the reference text. Do not invent numbers, reviews, testimonials, student names, quotes, company names or
+  guarantees. Company names and logos only from the reference lists and /logos.
+- Keep the endorsement disclaimer under every logo block and in the footer.
+- The hero "Student A · live progress" card is an illustration: add a small "Example" label next to its title.
+- When describing how SynthLink works, never use the words AI, automation, bot, software, supplier or outsourcing.
+  (The comparison column "Mass-apply tools" describes other products; keep it as written.)
+- Never say that positions without visa sponsorship are dropped or filtered out. Keep the reference wording
+  ("checked to be open to international students").
+- Keep "No service can honestly guarantee interviews or offers, and we don't."
+
+====================================================================
+PART 6 - FORMS
+====================================================================
+Two forms: "Get 5 free sample positions" (/contact#start; fields as in the reference, including "Reply to me on"
+WhatsApp/WeChat/Email) and "Become a partner" (/agencies#partner-form).
+- POST to /api/lead (server route). Validate with zod. Résumé: PDF/DOC/DOCX, max 5 MB.
+- v1 delivery: email to LEADS_TO_EMAIL through an email-sending service (Resend or similar; owner creates the account).
+  Env: EMAIL_API_KEY, LEADS_FROM_EMAIL (a verified @synthlinkglobal.com sender), LEADS_TO_EMAIL. Attach the résumé.
+  Subject: "New lead: <Student|Parent|Agency> · <market> · <name>". Body: every field + page + time (UTC and
+  Asia/Karachi).
+- Nothing is stored in v1 (Issue B moves leads into the CMS). Never log personal data.
+- Spam: hidden honeypot field + minimum 3 s fill time. No Google reCAPTCHA.
+- Required consent checkbox linking to /privacy.
+- Success message: "Thanks, <name>. We'll reply on <chosen channel>." + WhatsApp / WeChat buttons.
+  Failure (or env not set on a preview): "Sorry, that didn't send. Please message us on WhatsApp or WeChat." + buttons.
+- Hours calculator on /services: two sliders (applications 50-1000 step 50; minutes 5-40 step 5) -> hours and days.
+
+====================================================================
+PART 7 - LEGAL PAGES (plain English; owner reviews before launch)
+====================================================================
+/refund-policy (use this wording; values from config):
+  "You can cancel at any time.
+   - Résumé submission: we refund what you paid, minus the submissions already made (at your package's price per
+     submission) and a one-time setup fee of {setupFee}. The setup fee covers onboarding, your requirement sheet and
+     payment costs.
+   - Internal referral: referrals that employees already agreed to give are not refunded; the unused part is
+     refunded the same way.
+   - ATS résumés and cover letters: not refundable once delivered, because you keep them.
+   - The 5 free sample positions are free.
+   To ask for a refund, message us on WhatsApp or WeChat, or email {email}. Refunds go back to the card, WeChat Pay or
+   Alipay account you paid with, within {refundTime}.
+   Example: you paid for 200 submissions and cancel after 50. Refund = amount paid - (50 x your price per submission)
+   - setup fee."
+  setupFee MUST be set before the production launch (see Part 13).
+/privacy: what we collect (name, WhatsApp / WeChat ID / email, "I am a", market, target roles, résumé file; partner
+  form: agency name, contact, students per month, message); why (to reply, send sample positions and quote); who sees
+  it (SynthLink staff only; never sold); where it is kept (email inbox in v1); how long ({privacyRetention});
+  how to see or delete it (email {email}); cookies (no tracking cookies); date of the policy.
+FAQ answers already in the reference: "How do I pay?" = "By card, WeChat Pay or Alipay." and the refund answer
+  (short version of the policy, linking to /refund-policy).
+
+====================================================================
+PART 8 - PHONE AND DESKTOP
+====================================================================
+- Works from 360 px to 1920 px. No horizontal page scroll at 360, 390, 768, 1024, 1280, 1440. Wide tables scroll
+  inside their own box (comparison table, Standard vs Premium, Recent results log).
+- Grids collapse to one column on phones exactly as in the reference renders (open them at 390 px).
+- Touch targets at least 44 px. Text contrast at least 4.5:1. Visible keyboard focus. FAQ uses <details>/<summary>.
+
+====================================================================
+PART 9 - CHINESE HOME (/zh)
+====================================================================
+- Text exactly from pages/zh-home.html; <html lang="zh-Hans">. Header and footer in Chinese (labels in the reference).
+- Nav on /zh: Services, How it works, For agencies, FAQ -> anchors on /zh; Wall of Wins and Blog -> the English pages
+  until their Chinese versions exist (Issue C). CTA and contact links -> /zh#start.
+- hreflang: / and /zh point to each other (+ x-default -> /). Other pages are English only for now.
+
+====================================================================
+PART 10 - EMPLOYER LOGO STRIP AND GRID
+====================================================================
+- Home (EN and ZH), under the hero: "Our students received referrals and interviews at" + moving strip, right to left.
+  Two copies of the 11 logos in one track; CSS transform translateX(0 -> -50%), linear, infinite, ~45 s; pause on
+  hover and focus; fade at both edges; second copy aria-hidden with alt="". prefers-reduced-motion: no animation,
+  one centred wrapping row.
+- Full colour. Display heights: BMW, TikTok, NVIDIA 52 px; Citi, IBM, UBS, Visa 40 px; Stryker, Walmart, Boeing 32 px;
+  JPMorgan Chase 26 px. Gap 64 px. next/image with width/height set (no layout shift). alt = company name.
+- Wall of Wins: the same 11 logos as a static grid of white tiles (reference).
+- Under every logo block: "Logos show where students were referred or interviewed, not endorsements."
+
+====================================================================
+PART 11 - SEO AND AI SEARCH (GEO)
+====================================================================
+- Each page: unique <title> (max 60 chars) and meta description (max 155), canonical URL, Open Graph + Twitter card.
+  OG images 1200x630 generated with next/og in brand colours (mark + page title).
+- One H1 per page, headings in order, descriptive link text, alt text on every image.
+- "What is SynthLink?" answer block stays high on the home page, server-rendered, with "Last updated {lastUpdated}".
+- JSON-LD (omit any field whose config value is empty; must parse and validate):
+  Organization on every page (name, url, logo, contactPoint for WhatsApp / WeChat / email, areaServed US + HK,
+  availableLanguage en + zh, sameAs from social); WebSite on /; Service x 6 on /services (no prices);
+  FAQPage on /faq and on / (only the questions shown there); BreadcrumbList on inner pages; AboutPage on /about;
+  ContactPage on /contact.
+- /sitemap.xml with all public routes. /robots.txt: allow everything, list the sitemap, and add explicit Allow groups
+  for Googlebot, Bingbot, GPTBot, OAI-SearchBot, ChatGPT-User, ClaudeBot, PerplexityBot, Applebot, Baiduspider and
+  Bytespider.
+- /llms.txt: short markdown built from config + content: what SynthLink is, markets, services and how each is counted,
+  contact channels, links to every page.
+- Env-driven verification meta tags only: GOOGLE_SITE_VERIFICATION, BING_SITE_VERIFICATION, BAIDU_SITE_VERIFICATION.
+- Performance: Lighthouse mobile >= 90 for Performance, Accessibility, Best Practices and SEO on /, /services,
+  /contact and /zh.
+
+====================================================================
+PART 12 - ASSETS AND CI
+====================================================================
+Assets: app/icon.svg = brand/favicon-small-sizes.svg; apple-icon = brand/apple-touch-icon-180.png; manifest icon =
+  brand/synthlink-mark-512.png; theme colour #007A23. Logos from synthlink-design-reference/logos -> /public/logos.
+CI (GitHub Actions, every PR): install, lint, typecheck, next build, and on the built output:
+  - internal link check (no 404s, every anchor exists);
+  - placeholder check: fail if any page HTML matches \[[A-Z][A-Z ]{2,}\] or contains 号] or [微信;
+  - JSON-LD check: every ld+json block parses;
+  - no-Google check: fail if built HTML/JS references fonts.googleapis.com, fonts.gstatic.com, googletagmanager.com,
+    google-analytics.com or recaptcha;
+  - config tests: render with an empty config (all contact items hidden, no brackets) and with a filled sample config
+    (fake values only).
+Lighthouse CI may run as a report (not blocking).
+
+====================================================================
+PART 13 - OWNER STEPS (HASAN) AND LAUNCH CHECK
+====================================================================
+1. Create the repo, add synthlink-design-reference/, give Claude Code access.
+2. Vercel: import the repo into the same account as SSC; add env vars (Part 6, Part 11); open the preview link.
+3. Fill site.config.ts (WhatsApp, WeChat ID + QR, email, setup fee, refund time; legal name and address when ready).
+4. Domain: add synthlinkglobal.com and www in the Vercel project; enter the DNS records Vercel shows at Hostinger.
+5. Email sender: add the email service's DNS records at Hostinger for @synthlinkglobal.com.
+6. After live: Google Search Console + Bing Webmaster Tools (+ Baidu if wanted), submit /sitemap.xml.
+Launch check (production): setupFee, whatsappNumber or wechatId, and email set; test lead received with résumé
+attached; /robots.txt, /sitemap.xml, /llms.txt open; FAQPage and Organization pass the Rich Results test.
+
+====================================================================
+NOT IN THIS ISSUE
+====================================================================
+Leads into the CMS (Issue B). Chinese versions of the other pages and the blog articles (Issue C). Payments by card,
+WeChat Pay and Alipay (later). Terms of service and Partner terms pages (owner will provide).
+
+====================================================================
+DONE WHEN
+====================================================================
+- The preview shows every route matching the reference at 390 px and 1440 px.
+- Both forms deliver an email with all fields (and the résumé attached) from the preview.
+- CI is green, including the placeholder, link, JSON-LD and no-Google checks.
+- Lighthouse mobile >= 90 on the four listed pages.
+- The PR description lists every place the build differs from the reference, and why.
