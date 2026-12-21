@@ -79,3 +79,19 @@
   .prose-sl ol { margin: 0; padding-left: 22px; list-style: decimal; }
   .prose-sl strong { color: theme(colors.ink); }
 }
+
+@layer components {
+  .legal h2 { font-size: 24px; font-weight: 700; color: theme(colors.ink); margin-top: 16px; }
+  .legal ul { margin: 0; padding-left: 22px; list-style: disc; display: flex; flex-direction: column; gap: 8px; }
+  .legal strong { color: theme(colors.ink); }
+}
+
+@layer base {
+  /* Chinese pages: Latin glyphs from Inter/Geist, Chinese from system fonts only */
+  html[lang="zh-Hans"] h1,
+  html[lang="zh-Hans"] h2,
+  html[lang="zh-Hans"] h3,
+  html[lang="zh-Hans"] .font-heading {
+    font-family: var(--font-inter), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+}

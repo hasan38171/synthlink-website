@@ -93,7 +93,10 @@ const REQUIRED_LD = {
   "/faq": ["Organization", "BreadcrumbList", "FAQPage"],
   "/about": ["Organization", "BreadcrumbList", "AboutPage"],
   "/contact": ["Organization", "BreadcrumbList", "ContactPage"],
+  "/zh": ["Organization", "FAQPage"],
 };
+// Home pages in each language: no breadcrumb.
+const HOMES = new Set(["/", "/zh"]);
 
 async function main() {
   await waitForServer();
@@ -113,6 +116,7 @@ async function main() {
     if (!robots.includes(`User-Agent: ${bot}`)) fail(`robots.txt has no group for ${bot}`);
   }
   if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail("robots.txt does not list the sitemap");
+  for (const p of ["/", "/zh", "/privacy", "/refund-policy"]) if (!routes.includes(p)) fail(`sitemap is missing ${p}`);
 
   // crawl
   const pages = new Map(); // path -> html
@@ -172,6 +176,14 @@ async function main() {
     if (meta(html, "name", "twitter:card") !== "summary_large_image") fail(`${p}: no twitter:card`);
     for (const img of html.matchAll(/<img\s[^>]*>/g)) if (!/\salt="/.test(img[0])) fail(`${p}: <img> without alt`);
 
+    const lang = (html.match(/<html[^>]*\slang="([^"]+)"/) || [])[1];
+    if (lang !== (p === "/zh" ? "zh-Hans" : "en")) fail(`${p}: <html lang="${lang}">`);
+    const alts = [...html.matchAll(/<link rel="alternate" hrefLang="([^"]+)" href="([^"]+)"/gi)].map((m) => `${m[1]}=${m[2]}`).sort();
+    if (HOMES.has(p)) {
+      const want = [`en=${SITE}`, `x-default=${SITE}`, `zh-Hans=${SITE}/zh`].sort();
+      if (alts.join() !== want.join()) fail(`${p}: hreflang is [${alts.join(", ")}], want [${want.join(", ")}]`);
+    } else if (alts.length) fail(`${p}: English-only page should have no hreflang`);
+
     // JSON-LD
     const types = [];
     for (const s of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
@@ -193,7 +205,7 @@ async function main() {
       }
     }
     if (!types.includes("Organization")) fail(`${p}: no Organization JSON-LD`);
-    if (p !== "/" && !types.includes("BreadcrumbList")) fail(`${p}: no BreadcrumbList JSON-LD`);
+    if (!HOMES.has(p) && !types.includes("BreadcrumbList")) fail(`${p}: no BreadcrumbList JSON-LD`);
     for (const t of REQUIRED_LD[p] || []) if (!types.includes(t)) fail(`${p}: no ${t} JSON-LD`);
     if (p === "/services" && types.filter((t) => t === "Service").length !== 6) fail(`/services: want 6 Service JSON-LD blocks`);
 
@@ -220,9 +232,11 @@ async function main() {
   // config fixtures
   const all = [...pages.values()].join("\n");
   if (FIXTURE === "empty") {
-    for (const s of ["wa.me/", "mailto:", 'id="whatsapp"', 'id="wechat"', 'id="email"', "Last updated", "Students served", "Chat on WhatsApp", "Add us on WeChat"]) {
+    for (const s of ["wa.me/", "mailto:", 'id="whatsapp"', 'id="wechat"', 'id="email"', "Students served", "Chat on WhatsApp", "Add us on WeChat", "WhatsApp 咨询", "微信号"]) {
       if (all.includes(s)) fail(`empty config: "${s}" should be hidden`);
     }
+    // (the legal pages carry their own fixed "Last updated" date, not the config value)
+    if ((pages.get("/") || "").includes("Last updated") || (pages.get("/zh") || "").includes("更新于")) fail("empty config: lastUpdated line should be hidden");
     const fab = (pages.get("/") || "").match(/<a[^>]*class="chat-fab[^>]*>/);
     if (!fab || !fab[0].includes('href="/contact"')) fail("empty config: chat button should link to /contact");
   }
@@ -234,6 +248,9 @@ async function main() {
       "/services": ["setup fee of US$1"],
       "/about": ["Sample City", "Partner terms"],
       "/agencies": ["within one sample day", "https://example.com/partner-terms"],
+      "/privacy": ["We keep your details for 12 sample months.", "hello@example.com"],
+      "/refund-policy": ["setup fee of US$1", "within 7 sample days", "hello@example.com"],
+      "/zh": ["更新于 2026 年 12 月", "样例说明 · 2026 年 12 月", "扫码，或搜索微信号 sample-wechat-id", "+85200000000", "https://wa.me/85200000000"],
     };
     for (const [p, list] of Object.entries(want)) for (const s of list) if (!decode((pages.get(p) || "").replace(/<!-- -->/g, "")).includes(s)) fail(`sample config: ${p} should show "${s}"`);
     if ((pages.get("/") || "").includes("Referrals agreed</dt>")) fail("sample config: null counter should be hidden");

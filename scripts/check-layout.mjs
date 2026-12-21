@@ -14,7 +14,7 @@ import { chromium } from "playwright";
 
 const PORT = Number(process.env.CHECK_PORT || 3998);
 const BASE = `http://127.0.0.1:${PORT}`;
-const PAGES = ["/", "/services", "/how-it-works", "/wall-of-wins", "/agencies", "/blog", "/faq", "/about", "/contact", "/this-page-does-not-exist"];
+const PAGES = ["/", "/services", "/how-it-works", "/wall-of-wins", "/agencies", "/blog", "/faq", "/about", "/contact", "/privacy", "/refund-policy", "/zh", "/this-page-does-not-exist"];
 const errors = [];
 
 const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "start", "-p", String(PORT)], { stdio: "ignore" });
@@ -44,10 +44,11 @@ try {
     await ctx.close();
   }
 
+  for (const home of ["/", "/zh"])
   for (const width of [760, 1024, 1280, 1366, 1440]) {
     const ctx = await browser.newContext({ viewport: { width, height: 900 } });
     const page = await ctx.newPage();
-    await page.goto(BASE + "/");
+    await page.goto(BASE + home);
     const r = await page.evaluate(() => {
       const row = document.querySelector("header > div");
       const out = [...row.querySelectorAll("a, button")]
@@ -60,12 +61,12 @@ try {
       const nav = document.querySelector('header nav[aria-label="Main"]');
       return { overflow: row.scrollWidth > row.clientWidth + 1, out, navVisible: !!nav && getComputedStyle(nav).display !== "none" };
     });
-    if (r.overflow || r.out.length) errors.push(`header @${width}px overflows: ${r.out.join(", ") || "row too wide"}`);
-    if (!r.navVisible) errors.push(`header @${width}px: nav should be visible`);
+    if (r.overflow || r.out.length) errors.push(`${home} header @${width}px overflows: ${r.out.join(", ") || "row too wide"}`);
+    if (!r.navVisible) errors.push(`${home} header @${width}px: nav should be visible`);
     const chips = (await page.locator('header a:has-text("WhatsApp") >> visible=true').count()) > 0;
-    if (hasChips && width >= 1360 && !chips) errors.push(`header @${width}px: chat chips should show`);
-    if (width < 1360 && chips) errors.push(`header @${width}px: chat chips should be hidden`);
-    if (await page.locator('header button[aria-expanded]').isVisible()) errors.push(`header @${width}px: menu button should be hidden`);
+    if (hasChips && width >= 1360 && !chips) errors.push(`${home} header @${width}px: chat chips should show`);
+    if (width < 1360 && chips) errors.push(`${home} header @${width}px: chat chips should be hidden`);
+    if (await page.locator('header button[aria-expanded]').isVisible()) errors.push(`${home} header @${width}px: menu button should be hidden`);
     await ctx.close();
   }
 

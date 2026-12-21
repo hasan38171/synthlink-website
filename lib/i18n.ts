@@ -98,6 +98,62 @@ function enChrome(): Chrome {
 }
 
 function zhChrome(): Chrome {
-  // Filled in with the Chinese home page (Part 9).
-  return enChrome();
+  const legal: NavItem[] = [
+    { key: "privacy", label: "隐私政策", href: "/privacy" },
+    ...(config.termsUrl ? [{ key: "terms", label: "服务条款", href: config.termsUrl }] : []),
+    { key: "refund", label: "退款政策", href: "/refund-policy" },
+    ...(config.partnerTermsUrl ? [{ key: "partner", label: "合作条款", href: config.partnerTermsUrl }] : []),
+  ];
+  return {
+    announcement: "免费：48小时内，按你的要求匹配 5 个职位样本。",
+    announcementCta: "立即领取 →",
+    announcementHref: "/zh#start",
+    homeHref: "/zh",
+    homeLabel: "SynthLink 首页",
+    nav: [
+      { key: "services", label: "服务", href: "/zh#services" },
+      { key: "how", label: "流程", href: "/zh#how" },
+      { key: "wins", label: "喜报墙", href: routes.wallOfWins },
+      { key: "agencies", label: "机构合作", href: "/zh#agencies" },
+      { key: "blog", label: "博客", href: routes.blog },
+      { key: "faq", label: "常见问题", href: "/zh#faq" },
+    ],
+    langLabel: "English",
+    langHref: "/",
+    langCode: "en",
+    cta: "免费领取 5 个职位",
+    ctaHref: "/zh#start",
+    wechat: "微信",
+    menuOpen: "打开菜单",
+    menuClose: "关闭菜单",
+    tagline: "面向留学生的简历投递、内推与 ATS 简历服务。真人投递，每一次投递都有记录。",
+    email: "邮箱",
+    footerCols: [
+      {
+        title: "服务",
+        links: [
+          { key: "s1", label: "简历投递", href: "/zh#services" },
+          { key: "s2", label: "内推", href: "/zh#services" },
+          { key: "s3", label: "ATS 简历与求职信", href: "/zh#services" },
+          { key: "s4", label: "套餐", href: "/zh#packages" },
+        ],
+      },
+      {
+        title: "公司",
+        links: [
+          { key: "about", label: "关于我们", href: routes.about },
+          { key: "wins", label: "喜报墙", href: routes.wallOfWins },
+          { key: "agencies", label: "机构合作", href: "/zh#agencies" },
+          { key: "blog", label: "博客", href: routes.blog },
+          { key: "faq", label: "常见问题", href: "/zh#faq" },
+          { key: "contact", label: "联系我们", href: "/zh#start" },
+        ],
+      },
+      { title: "条款", links: legal },
+    ],
+    disclaimer: "公司名称仅表示学员获得内推、面试或录用的雇主，不代表其为 SynthLink 背书。",
+    chat: "联系我们",
+    chatAria: "通过 WhatsApp 联系我们",
+    contactHref: "/zh#start",
+  };
 }

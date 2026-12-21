@@ -12,6 +12,8 @@ The approved design is in `synthlink-design-reference/` (reference only; it is n
 | Blog posts (MDX) | `content/blog/` — see `content/blog/README.md` |
 | FAQ questions and answers | `content/faq.ts` |
 | Services (names, how each is counted) | `content/services.ts` |
+| Privacy policy and refund policy dates | `content/legal.ts` (the text is in `app/(en)/privacy` and `app/(en)/refund-policy`) |
+| Chinese home page (`/zh`) | `app/(zh)/zh/page.tsx`; Chinese header and footer labels in `lib/i18n.ts` |
 
 **Rule:** every value in `site.config.ts` may be empty. An empty value hides the element that uses it, so nothing in
 `[SQUARE BRACKETS]` ever reaches the live site. Example: with no `whatsappNumber`, every WhatsApp button is hidden and the
@@ -39,11 +41,21 @@ npm run lint && npm run typecheck && npm run check:source
 npm run build
 npm run check:site     # links + anchors, placeholders, JSON-LD, SEO basics, no-Google, banned words
 npm run check:layout   # no sideways scroll 360–1440 px, header fits, phone menu (needs Playwright Chromium)
+npm run check:api      # lead/partner form endpoint against a local mock email service
 ```
 
 CI also builds with two test configs — `SITE_CONFIG_FIXTURE=empty` (everything hidden, no brackets) and
 `SITE_CONFIG_FIXTURE=sample` (fake values in every field) — from `tests/fixtures/`. Lighthouse (mobile) runs as a
 non-blocking report.
+
+## Forms
+
+"Get 5 free sample positions" (`/contact#start`) and "Become a partner" (`/agencies#partner-form`) post to `/api/lead`,
+which checks the fields (and the résumé: PDF, DOC or DOCX, up to 5 MB, checked by file signature) and sends one email
+per submission through [Resend](https://resend.com). Nothing is stored and no personal data is logged. Set
+`EMAIL_API_KEY`, `LEADS_FROM_EMAIL` (a sender on a domain verified in Resend) and `LEADS_TO_EMAIL` (comma-separated
+inboxes). Without them the form shows a message pointing people to WhatsApp, WeChat or email. Spam protection: a hidden
+honeypot field and a 3-second minimum fill time; both are answered as if they succeeded and nothing is sent.
 
 ## Deploy
 

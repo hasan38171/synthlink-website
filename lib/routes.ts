@@ -9,15 +9,18 @@ export const routes = {
   faq: "/faq",
   about: "/about",
   contact: "/contact",
+  zh: "/zh",
+  privacy: "/privacy",
+  refundPolicy: "/refund-policy",
 } as const;
 
 export type RouteKey = keyof typeof routes;
 
-/** Routes still to come (added in the next PR). Links to them are hidden until then. */
+/** Feature flags for routes that arrived in PR 2 (kept so links stay tied to their pages). */
 export const pendingRoutes = {
-  zh: false,
-  privacy: false,
-  refundPolicy: false,
+  zh: true,
+  privacy: true,
+  refundPolicy: true,
 } as const;
 
 export const sitemapRoutes: string[] = Object.values(routes);

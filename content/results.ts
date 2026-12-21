@@ -19,6 +19,8 @@ export type ResultCase = {
   /** Dark green highlight card (the reference uses it for the written offer). */
   highlight?: boolean;
   tags: { market: Market; service: Service; visa: Visa };
+  /** Chinese home (/zh): label and, if different, role text. */
+  zh?: { result: string; role?: string };
 };
 
 export const cases: ResultCase[] = [
@@ -29,6 +31,7 @@ export const cases: ResultCase[] = [
     role: "From referral to written offer; the referrer confirmed and congratulated.",
     highlight: true,
     tags: { market: "United States", service: "Internal referral", visa: "" },
+    zh: { result: "书面录用", role: "从内推到书面录用；内推人确认并表示祝贺。" },
   },
   {
     result: "3rd-round interview",
@@ -36,6 +39,7 @@ export const cases: ResultCase[] = [
     company: "Citi",
     role: "Regulatory Loss Forecasting Model Development Analyst",
     tags: { market: "United States", service: "", visa: "" },
+    zh: { result: "第三轮面试" },
   },
   {
     result: "2nd-round interview",
@@ -43,6 +47,7 @@ export const cases: ResultCase[] = [
     company: "Wolverine Trading",
     role: "Quantitative Trading Analyst",
     tags: { market: "United States", service: "", visa: "" },
+    zh: { result: "第二轮面试" },
   },
   {
     result: "1st-round interview",
@@ -50,6 +55,7 @@ export const cases: ResultCase[] = [
     company: "JPMorgan Chase",
     role: "Analyst, Risk Oversight, Strategic Investments and Apple Card Portfolio",
     tags: { market: "United States", service: "", visa: "" },
+    zh: { result: "第一轮面试", role: "Analyst, Risk Oversight, Strategic Investments & Apple Card Portfolio" },
   },
 ];
 

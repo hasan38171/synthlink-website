@@ -3,7 +3,7 @@
     "collect": {
       "startServerCommand": "npm run start -- -p 3997",
       "startServerReadyPattern": "Ready",
-      "url": ["http://localhost:3997/", "http://localhost:3997/services", "http://localhost:3997/contact"],
+      "url": ["http://localhost:3997/", "http://localhost:3997/services", "http://localhost:3997/contact", "http://localhost:3997/zh"],
       "numberOfRuns": 1,
       "settings": { "chromeFlags": "--no-sandbox --headless=new" }
     },

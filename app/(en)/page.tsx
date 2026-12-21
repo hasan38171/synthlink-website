@@ -7,7 +7,7 @@ import { CountersRow, LogoStrip, ResultCard } from "@/components/results";
 import { FaqList } from "@/components/faq-list";
 import { cases } from "@/content/results";
 import { homeFaq } from "@/content/faq";
-import { config, hasWechat, joinParts, whatsappUrl } from "@/lib/config";
+import { config, hasWechat, joinParts, whatsappUrl, SITE_URL } from "@/lib/config";
 import { faqLd, pageMetadata, websiteLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -15,6 +15,7 @@ export const metadata = pageMetadata({
   title: "SynthLink · Real people apply for you | US and Hong Kong",
   description:
     "Résumé submission and internal referrals for international students in the US and Hong Kong. Every job checked, every submission screenshotted.",
+  languages: { en: SITE_URL, "zh-Hans": `${SITE_URL}/zh`, "x-default": SITE_URL },
 });
 
 const steps = [
