@@ -1,0 +1,97 @@
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+
+@layer base {
+  html {
+    line-height: normal; /* as in the render */
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 88px; /* sticky header */
+  }
+  body {
+    margin: 0;
+    background: theme(colors.white);
+    color: theme(colors.ink);
+    font-family: var(--font-geist-sans), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    overflow-wrap: break-word;
+  }
+  :lang(zh-Hans) body,
+  html[lang="zh-Hans"] body {
+    font-family: var(--font-geist-sans), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+  h1, h2, h3 {
+    margin: 0;
+    font-family: var(--font-inter), system-ui, sans-serif;
+  }
+  p { margin: 0; }
+  a { color: theme(colors.green); text-decoration: underline; text-underline-offset: 2px; }
+  a:hover { color: theme(colors.green-hover); }
+  summary { cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  input[type="range"] { width: 100%; accent-color: theme(colors.green); }
+  :focus-visible {
+    outline: 3px solid theme(colors.green);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible { outline-color: theme(colors.light-green); }
+}
+
+@layer components {
+  /* Highlighter stroke under a word in a heading */
+  .mark-highlight {
+    background: linear-gradient(transparent 58%, theme(colors.highlight) 58%);
+    padding: 0 4px;
+  }
+  /* Employer logo strip: two copies in one track, right to left */
+  @keyframes sl-marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-mask {
+    -webkit-mask-image: linear-gradient(to right, transparent, theme(colors.black) 8%, theme(colors.black) 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, theme(colors.black) 8%, theme(colors.black) 92%, transparent);
+  }
+  .marquee-track { animation: sl-marquee 45s linear infinite; }
+  .marquee-mask:hover .marquee-track,
+  .marquee-mask:focus-within .marquee-track { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-mask { -webkit-mask-image: none; mask-image: none; }
+    .marquee-track {
+      animation: none;
+      width: 100% !important;
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 24px;
+      padding-right: 0 !important;
+    }
+    .marquee-copy { display: none !important; }
+  }
+  /* Floating chat button above the iPhone home indicator */
+  .chat-fab {
+    right: calc(20px + env(safe-area-inset-right));
+    bottom: calc(20px + env(safe-area-inset-bottom));
+  }
+}
+
+@layer components {
+  .prose-sl h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: theme(colors.ink); margin-top: 16px; }
+  .prose-sl h3 { font-size: 22px; font-weight: 700; color: theme(colors.ink); margin-top: 8px; }
+  .prose-sl ul { margin: 0; padding-left: 22px; list-style: disc; }
+  .prose-sl ol { margin: 0; padding-left: 22px; list-style: decimal; }
+  .prose-sl strong { color: theme(colors.ink); }
+}
+
+@layer components {
+  .legal h2 { font-size: 24px; font-weight: 700; color: theme(colors.ink); margin-top: 16px; }
+  .legal ul { margin: 0; padding-left: 22px; list-style: disc; display: flex; flex-direction: column; gap: 8px; }
+  .legal strong { color: theme(colors.ink); }
+}
+
+@layer base {
+  /* Chinese pages: Latin glyphs from Inter/Geist, Chinese from system fonts only */
+  html[lang="zh-Hans"] h1,
+  html[lang="zh-Hans"] h2,
+  html[lang="zh-Hans"] h3,
+  html[lang="zh-Hans"] .font-heading {
+    font-family: var(--font-inter), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  }
+}

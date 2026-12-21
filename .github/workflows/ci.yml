@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-check:
+    name: Lint, typecheck, build, site checks (${{ matrix.config }} config)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # site = the real site.config.ts; empty / sample = test fixtures (Part 12)
+        config: [site, empty, sample]
+    env:
+      SITE_CONFIG_FIXTURE: ${{ matrix.config == 'site' && '' || matrix.config }}
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        if: matrix.config == 'site'
+        run: npm run lint
+      - name: Typecheck
+        if: matrix.config == 'site'
+        run: npm run typecheck
+      - name: Colour values only in the theme
+        if: matrix.config == 'site'
+        run: npm run check:source
+      - name: Build
+        run: npm run build
+      - name: Links, anchors, placeholders, JSON-LD, no-Google, config
+        run: npm run check:site
+      - name: Lead form API (mock email service)
+        if: matrix.config == 'site'
+        run: npm run check:api
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Layout (no sideways scroll, header, phone menu)
+        run: npm run check:layout
+
+  lighthouse:
+    name: Lighthouse (report only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Lighthouse CI (mobile)
+        run: npx --yes @lhci/cli@0.15.x autorun
+        env:
+          LHCI_BUILD_CONTEXT__CURRENT_BRANCH: ${{ github.head_ref || github.ref_name }}
