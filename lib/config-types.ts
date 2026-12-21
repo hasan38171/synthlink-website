@@ -32,6 +32,8 @@ export type SiteConfig = {
   counters: Counters;
   /** e.g. "Counted from our records · December 2026" */
   countersCaption: string;
+  /** Same caption on the Chinese home, e.g. "数据来自我们的记录 · 2026 年 12 月" */
+  countersCaptionZh: string;
   /** Shown under "What is SynthLink?", e.g. "December 2026" */
   lastUpdated: string;
   social: {
@@ -42,6 +44,6 @@ export type SiteConfig = {
   };
   termsUrl: string;
   partnerTermsUrl: string;
-  /** Privacy policy "how long we keep it", e.g. "12 months after our last message" */
+  /** Privacy policy: "We keep your details for {privacyRetention}." e.g. "12 months after our last message to you" */
   privacyRetention: string;
 };

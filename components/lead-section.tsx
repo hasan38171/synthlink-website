@@ -1,10 +1,9 @@
-import { config, hasEmail, whatsappUrl } from "@/lib/config";
-import { ButtonLink, Section } from "./ui";
-import { WeChatButton } from "./contact-buttons";
+import { hasWechat, whatsappUrl } from "@/lib/config";
+import { LeadForm } from "./forms";
+import { Section } from "./ui";
 
-/** /contact#start. The form itself arrives with the lead API (next PR). */
+/** /contact#start: "Get 5 free sample positions" form. */
 export function LeadSection() {
-  const wa = whatsappUrl();
   return (
     <Section id="start" className="pt-6 pb-[88px]">
       <div className="mx-auto flex max-w-[920px] flex-col gap-[22px] rounded-band bg-mint p-[clamp(24px,5vw,48px)]">
@@ -14,15 +13,7 @@ export function LeadSection() {
             Send your résumé and target roles. Within 48 hours we send 5 positions matched to your requirements.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          {wa ? <ButtonLink href={wa}>Send it on WhatsApp</ButtonLink> : null}
-          <WeChatButton href="#wechat" label="Send it on WeChat" variant={wa ? "outline" : "primary"} />
-          {hasEmail() ? (
-            <ButtonLink href={`mailto:${config.email}`} variant="outline">
-              Send it by email
-            </ButtonLink>
-          ) : null}
-        </div>
+        <LeadForm page="/contact" contact={{ whatsapp: whatsappUrl(), wechatHref: hasWechat() ? "/contact#wechat" : "" }} />
       </div>
     </Section>
   );

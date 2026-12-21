@@ -18,6 +18,7 @@ const emptyConfig: SiteConfig = {
   refundTime: "",
   counters: { offers: null, interviews: null, referralsAgreed: null, studentsServed: null },
   countersCaption: "",
+  countersCaptionZh: "",
   lastUpdated: "",
   social: { xiaohongshu: "", wechatOfficialAccount: "", zhihu: "", linkedin: "" },
   termsUrl: "",

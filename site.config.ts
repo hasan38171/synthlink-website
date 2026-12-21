@@ -27,6 +27,7 @@ const siteConfig: SiteConfig = {
 
   counters: { offers: null, interviews: null, referralsAgreed: null, studentsServed: null },
   countersCaption: "", // e.g. "Counted from our records · December 2026"
+  countersCaptionZh: "", // Chinese home, e.g. "数据来自我们的记录 · 2026 年 12 月"
   lastUpdated: "December 2026",
 
   social: { xiaohongshu: "", wechatOfficialAccount: "", zhihu: "", linkedin: "" },
@@ -34,7 +35,7 @@ const siteConfig: SiteConfig = {
   termsUrl: "",
   partnerTermsUrl: "",
 
-  privacyRetention: "", // e.g. "12 months after our last message, unless you ask us to delete it sooner"
+  privacyRetention: "", // "We keep your details for …", e.g. "12 months after our last message to you"
 };
 
 export default siteConfig;

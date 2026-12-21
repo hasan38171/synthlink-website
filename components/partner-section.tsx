@@ -1,8 +1,8 @@
-import { config } from "@/lib/config";
-import { ChatButtons } from "./contact-buttons";
-import { ButtonLink, Section } from "./ui";
+import { config, hasWechat, whatsappUrl } from "@/lib/config";
+import { PartnerForm } from "./forms";
+import { Section } from "./ui";
 
-/** /agencies#partner-form. The form itself arrives with the lead API (next PR). */
+/** /agencies#partner-form: "Become a partner" form. */
 export function PartnerSection() {
   return (
     <Section id="partner-form" className="pt-12 pb-[88px]">
@@ -13,9 +13,7 @@ export function PartnerSection() {
             Tell us about your agency. We reply on WhatsApp, WeChat or email{config.replyTime ? ` within ${config.replyTime}` : ""}.
           </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          <ChatButtons fallback={<ButtonLink href="/contact">Contact us</ButtonLink>} />
-        </div>
+        <PartnerForm page="/agencies" contact={{ whatsapp: whatsappUrl(), wechatHref: hasWechat() ? "/contact#wechat" : "" }} />
       </div>
     </Section>
   );

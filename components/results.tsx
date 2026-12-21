@@ -5,13 +5,30 @@ import { cx } from "./ui";
 export { ResultCard } from "./result-card";
 
 /** Offers / Interviews / Referrals agreed / Students served — only the filled ones; nothing when all are null. */
-export function CountersRow({ big = 40, minCol = 200, padding = "px-6 py-[22px]" }: { big?: number; minCol?: number; padding?: string }) {
+const COUNTER_LABELS = {
+  en: ["Offers", "Interviews", "Referrals agreed", "Students served"],
+  zh: ["录用", "面试", "内推已同意", "服务学员"],
+};
+
+export function CountersRow({
+  big = 40,
+  minCol = 200,
+  padding = "px-6 py-[22px]",
+  locale = "en",
+}: {
+  big?: number;
+  minCol?: number;
+  padding?: string;
+  locale?: "en" | "zh";
+}) {
   const c = config.counters;
+  const L = COUNTER_LABELS[locale];
+  const caption = locale === "zh" ? config.countersCaptionZh : config.countersCaption;
   const items = [
-    { label: "Offers", value: c.offers },
-    { label: "Interviews", value: c.interviews },
-    { label: "Referrals agreed", value: c.referralsAgreed },
-    { label: "Students served", value: c.studentsServed },
+    { label: L[0], value: c.offers },
+    { label: L[1], value: c.interviews },
+    { label: L[2], value: c.referralsAgreed },
+    { label: L[3], value: c.studentsServed },
   ].filter((i): i is { label: string; value: number } => typeof i.value === "number");
   if (!items.length) return null;
   return (
@@ -29,7 +46,7 @@ export function CountersRow({ big = 40, minCol = 200, padding = "px-6 py-[22px]"
           </div>
         ))}
       </dl>
-      {config.countersCaption ? <p className="text-center text-sm text-stone">{config.countersCaption}</p> : null}
+      {caption ? <p className="text-center text-sm text-stone">{caption}</p> : null}
     </div>
   );
 }

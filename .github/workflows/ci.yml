@@ -44,6 +44,9 @@ jobs:
         run: npm run build
       - name: Links, anchors, placeholders, JSON-LD, no-Google, config
         run: npm run check:site
+      - name: Lead form API (mock email service)
+        if: matrix.config == 'site'
+        run: npm run check:api
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Layout (no sideways scroll, header, phone menu)

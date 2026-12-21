@@ -58,3 +58,11 @@ export function socialLinks(): Array<{ key: string; label: string; url: string }
     { key: "linkedin", label: "LinkedIn", url: s.linkedin },
   ].filter((l) => trim(l.url) !== "");
 }
+
+/** "December 2026" → "2026 年 12 月" (unchanged if it doesn't parse). */
+export function zhMonth(s: string): string {
+  const m = s.trim().match(/^([A-Za-z]+)\s+(\d{4})$/);
+  if (!m) return s;
+  const i = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"].indexOf(m[1].toLowerCase());
+  return i < 0 ? s : `${m[2]} 年 ${i + 1} 月`;
+}

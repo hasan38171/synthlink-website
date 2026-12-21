@@ -18,6 +18,7 @@ const sampleConfig: SiteConfig = {
   refundTime: "7 sample days",
   counters: { offers: 1, interviews: 2, referralsAgreed: null, studentsServed: 4 },
   countersCaption: "Sample caption · December 2026",
+  countersCaptionZh: "样例说明 · 2026 年 12 月",
   lastUpdated: "December 2026",
   social: {
     xiaohongshu: "https://example.com/xiaohongshu",
