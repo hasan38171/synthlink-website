@@ -1,5 +1,6 @@
 import { config } from "@/lib/config";
 import { pendingRoutes } from "@/lib/routes";
+import { priceSummary, refundRule } from "./pricing";
 
 export type FaqItem = {
   id: string;
@@ -13,7 +14,6 @@ export type FaqGroup = { id: string; title: string; items: FaqItem[] };
 
 /** All FAQ groups, in page order. Items whose config value is empty are left out. */
 export function faqGroups(): FaqGroup[] {
-  const setupFee = config.setupFee ? ` of ${config.setupFee}` : "";
   const groups: FaqGroup[] = [
     {
       id: "start-q",
@@ -46,7 +46,7 @@ export function faqGroups(): FaqGroup[] {
           q: "Who submits my applications?",
           a: "Our team, on each employer's own website, using your résumé and the details you confirm with us.",
         },
-        { id: "progress", q: "How do I see progress?", a: "Through a live link: every position, its status and its screenshot. No login needed." },
+        { id: "progress", q: "How do I see progress?", a: "In your student portal: every position, its status and its screenshot. Your manager gives you the login details." },
         {
           id: "exclude",
           q: "Can I leave out some companies?",
@@ -108,13 +108,14 @@ export function faqGroups(): FaqGroup[] {
         {
           id: "cost",
           q: "How much does it cost?",
-          a: "It depends on the service, the market and the package size. Message us for a quote.",
+          a: `${priceSummary.en}.`,
+          link: { href: "/pricing", label: "See pricing →" },
         },
         { id: "pay", q: "How do I pay?", a: "By card, WeChat Pay or Alipay." },
         {
           id: "refund",
           q: "What is your refund policy?",
-          a: `Cancel any time. We refund what you paid, minus the submissions already made and a one-time setup fee${setupFee}. Referrals already agreed and ATS résumés or cover letters already delivered are not refunded. Refunds go back to the card, WeChat Pay or Alipay account you paid with.`,
+          a: `${refundRule.en} Refunds go back to the card, WeChat Pay or Alipay account you paid with.`,
           ...(pendingRoutes.refundPolicy ? { link: { href: "/refund-policy", label: "Read the full refund policy →" } } : {}),
         },
         {

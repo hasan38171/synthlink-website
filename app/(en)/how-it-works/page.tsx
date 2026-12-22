@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 import { PageShell } from "@/components/page-shell";
 import { ArrowLink, ButtonLink, CtaBand, PageHero, PictureSlot, Section, StepNumber, cx } from "@/components/ui";
 import { WhatsAppButton } from "@/components/contact-buttons";
+import { FlowChips, FlowPanel } from "@/components/flow-chips";
+import { PortalRows } from "@/components/service-map";
 import { config } from "@/lib/config";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
@@ -9,7 +11,7 @@ export const metadata = pageMetadata({
   path: "/how-it-works",
   title: "How it works · SynthLink",
   description:
-    "Five steps from your résumé to your first submissions: your requirement sheet, checked jobs, screenshots of every submission and a live progress link.",
+    "Five steps from your résumé to your first submissions: your requirement sheet, checked jobs, screenshots of every submission and your student portal.",
 });
 
 function Step({ n, title, children, aside, mint }: { n: number; title: string; children: ReactNode; aside: ReactNode; mint?: boolean }) {
@@ -31,6 +33,7 @@ function Step({ n, title, children, aside, mint }: { n: number; title: string; c
 const p = "text-[17px] leading-[1.6] text-text-2";
 const ul = "m-0 list-disc pl-5 text-[17px] leading-[1.75] text-text-2";
 const slot = "aspect-[4/3] min-w-0 flex-[1_1_360px] rounded-[18px]";
+const panel = "flex-[1_1_360px] lg2:flex-[0_0_540px]";
 
 export default function HowItWorksPage() {
   const lead = config.startTimeline
@@ -80,7 +83,16 @@ export default function HowItWorksPage() {
               time.
             </p>
           </Step>
-          <Step n={3} title="We find and check" aside={<PictureSlot label="Checked job list screenshot" className={slot} />}>
+          <Step
+            n={3}
+            title="We find and check"
+            aside={
+              <FlowPanel className={panel}>
+                <FlowChips items={["Your résumé", "Requirements", "Market"]} joins="×" />
+                <FlowChips items={["Search", "Read the full description", "Fits you"]} />
+              </FlowPanel>
+            }
+          >
             <p className={p}>
               We read each job description in full and check it against your sheet: title, location, years, degree, excluded companies,
               salary and, in Premium, whether the role is open to international students and when it was posted. We submit only to jobs
@@ -90,15 +102,38 @@ export default function HowItWorksPage() {
               See the nine checks →
             </ArrowLink>
           </Step>
-          <Step n={4} title="We submit and refer" aside={<PictureSlot label="Submission screenshot" className={slot} />}>
+          <Step
+            n={4}
+            title="We submit and refer"
+            aside={
+              <FlowPanel className={panel}>
+                <FlowChips items={["New position", "Team applies on employer's site", "Screenshot saved"]} caption="Daily · during your service period" />
+                <FlowChips items={["Your position", "Employee at that company", "Agreed to refer"]} caption="You pay only when an employee agrees" />
+              </FlowPanel>
+            }
+          >
             <p className={p}>
               A person finishes each application on the employer&apos;s own website and takes a screenshot at submission. For referrals, we
               message employees about the exact role and count a referral only when one agrees.
             </p>
           </Step>
-          <Step n={5} mint title="You stay updated" aside={<PictureSlot label="Live progress link screenshot" className={slot} bg="bg-white" />}>
+          <Step
+            n={5}
+            mint
+            title="You stay updated"
+            aside={
+              <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4 rounded-[18px] border border-line bg-white lg2:flex-[0_0_540px] px-[clamp(16px,3vw,26px)] pt-1.5 pb-5">
+                <PortalRows />
+                {config.studentLoginUrl ? (
+                  <ButtonLink href={config.studentLoginUrl} variant="outline" size="md" className="self-start">
+                    Student log in
+                  </ButtonLink>
+                ) : null}
+              </div>
+            }
+          >
             <ul className={ul}>
-              <li>A live progress link, no login needed</li>
+              <li>Your student portal: every position, its screenshot and status</li>
               <li>Interview invitations and assessments passed on the same day</li>
               <li>A daily list of new positions in Premium</li>
               <li>Chat with us on WhatsApp or WeChat at any time</li>

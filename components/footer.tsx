@@ -1,30 +1,24 @@
 import Link from "next/link";
 import { chrome, type Locale } from "@/lib/i18n";
-import { config, hasEmail, hasWechat, joinParts, socialLinks, whatsappUrl } from "@/lib/config";
+import { config, hasEmail, joinParts, socialLinks, wechatUrl, whatsappUrl } from "@/lib/config";
 import { Mark } from "./icons";
+import { SmartLink } from "./ui";
 
 const year = new Date().getFullYear();
 
 function FooterLink({ href, children }: { href: string; children: React.ReactNode }) {
   const cls = "flex min-h-[32px] items-center text-footer-text no-underline hover:text-white";
-  if (/^https?:/.test(href)) {
-    return (
-      <a href={href} className={cls} target="_blank" rel="noopener noreferrer">
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={cls}>
+    <SmartLink href={href} className={cls}>
       {children}
-    </Link>
+    </SmartLink>
   );
 }
 
 export function Footer({ locale = "en" }: { locale?: Locale }) {
   const t = chrome(locale);
   const wa = whatsappUrl();
-  const wechatHref = locale === "zh" ? "/zh#start" : "/contact#wechat";
+  const wechatHref = wechatUrl(locale === "zh" ? "/zh#start" : "/contact#wechat");
   const chip = "flex min-h-[44px] items-center rounded-pill border border-footer-line px-4 font-semibold text-white no-underline hover:border-light-green hover:text-white";
   const social = socialLinks();
 
@@ -37,17 +31,17 @@ export function Footer({ locale = "en" }: { locale?: Locale }) {
             <span className="font-heading text-[21px] font-extrabold tracking-[-0.02em] text-white">SynthLink</span>
           </div>
           <p className="max-w-[380px] leading-[1.6]">{t.tagline}</p>
-          {wa || hasWechat() || hasEmail() ? (
+          {wa || wechatHref || hasEmail() ? (
             <div className="flex flex-wrap gap-2.5">
               {wa ? (
                 <a href={wa} target="_blank" rel="noopener noreferrer" className={chip}>
                   WhatsApp
                 </a>
               ) : null}
-              {hasWechat() ? (
-                <Link href={wechatHref} className={chip}>
+              {wechatHref ? (
+                <SmartLink href={wechatHref} className={chip}>
                   {t.wechat}
-                </Link>
+                </SmartLink>
               ) : null}
               {hasEmail() ? (
                 <a href={`mailto:${config.email}`} className={chip}>

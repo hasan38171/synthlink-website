@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { IAM, MARKETS, MAX_RESUME_BYTES, REPLY, RESUME_EXT, STUDENTS_PER_MONTH } from "./lead-constants";
+import { IAM, MARKETS, MAX_RESUME_BYTES, PLANS, REPLY, RESUME_EXT, STUDENTS_PER_MONTH } from "./lead-constants";
 
 export * from "./lead-constants";
 
@@ -21,6 +21,10 @@ export const leadSchema = z.object({
   contact: required(200, "Please enter your WhatsApp number, WeChat ID or email."),
   iam: z.enum(IAM),
   market: z.enum(MARKETS),
+  /** "" = not sure yet */
+  plan: z.union([z.enum(PLANS), z.literal("")]).default(""),
+  /** Only asked for a group plan. */
+  groupMembers: text(300).default(""),
   roles: text(500).default(""),
   reply: z.enum(REPLY),
   ...common,

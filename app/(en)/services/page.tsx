@@ -1,10 +1,11 @@
 import { PageShell } from "@/components/page-shell";
-import { ButtonLink, Container, PageHero, Section, SectionHead, cx } from "@/components/ui";
+import { ServiceMap } from "@/components/service-map";
+import { ArrowLink, ButtonLink, Container, PageHero, Section, SectionHead, cx } from "@/components/ui";
 import { CheckIcon } from "@/components/icons";
 import { ChatButtons, WhatsAppButton } from "@/components/contact-buttons";
 import { HoursCalculator } from "@/components/hours-calculator";
 import { services } from "@/content/services";
-import { config } from "@/lib/config";
+import { priceSummary, refundRule } from "@/content/pricing";
 import { breadcrumbLd, pageMetadata, serviceLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -29,14 +30,13 @@ const checks: Array<[string, boolean]> = [
 const compare: Array<[string, boolean]> = [
   ["Positions matched to your sheet", true],
   ["Five core checks", true],
-  ["Screenshot of every submission, live link", true],
+  ["Screenshot of every submission, student portal", true],
   ["Open to international students", false],
   ["Direct employers, one role per company", false],
   ["Posted in the last 24–48 hours, daily list", false],
 ];
 
 export default function ServicesPage() {
-  const fee = config.setupFee ? ` of ${config.setupFee}` : "";
   return (
     <PageShell
       current="services"
@@ -58,6 +58,12 @@ export default function ServicesPage() {
           <WhatsAppButton variant="outline" className="px-6" />
         </div>
       </PageHero>
+
+      <Section id="map" className="pt-2 pb-14">
+        <Container>
+          <ServiceMap />
+        </Container>
+      </Section>
 
       <Section id="services" className="pt-6 pb-16">
         <Container className="grid grid-cols-[repeat(auto-fit,minmax(min(380px,100%),1fr))] gap-5">
@@ -145,11 +151,13 @@ export default function ServicesPage() {
               </tbody>
             </table>
           </div>
-          <p className="text-center text-[15px] text-stone">
-            Prices on request; US and Hong Kong are priced separately. Pay by card, WeChat Pay or Alipay. Cancel any time: unused
-            submissions are refunded, minus a one-time setup fee{fee}. No service can honestly guarantee interviews or offers, and we
-            don&apos;t.
+          <p className="text-center text-[15px] leading-normal text-stone">
+            {priceSummary.en}. Pay by card, WeChat Pay or Alipay. {refundRule.en} No service can honestly guarantee interviews or offers,
+            and we don&apos;t.
           </p>
+          <ArrowLink href="/pricing" className="self-center">
+            See pricing →
+          </ArrowLink>
         </div>
       </Section>
 

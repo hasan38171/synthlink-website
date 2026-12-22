@@ -6,6 +6,8 @@ const sampleConfig: SiteConfig = {
   whatsappMessage: "Hello from the sample config",
   wechatId: "sample-wechat-id",
   wechatQrImage: "/brand/synthlink-mark-512.png",
+  wecomContactUrl: "https://work.weixin.qq.com/ca/sample",
+  studentLoginUrl: "https://student.example.com/login",
   email: "hello@example.com",
   legalName: "Sample Company Limited",
   registeredAddress: "1 Sample Road, Sample City",
@@ -14,7 +16,8 @@ const sampleConfig: SiteConfig = {
   timeZone: "Sample time",
   replyTime: "one sample day",
   startTimeline: "Within 2 sample days",
-  setupFee: "US$1",
+  // different from the real prices on purpose: proves that every number on the site follows the config
+  pricing: { perSubmission: 2.35, minimum: 60, group2Discount: 10, group3Discount: 25, premiumPerSubmission: 4.5 },
   refundTime: "7 sample days",
   counters: { offers: 1, interviews: 2, referralsAgreed: null, studentsServed: 4 },
   countersCaption: "Sample caption · December 2026",

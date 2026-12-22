@@ -18,6 +18,9 @@ export type Chrome = {
   cta: string;
   ctaHref: string;
   wechat: string;
+  /** "Student log in" link; "" when no portal address is set. */
+  login: string;
+  loginHref: string;
   menuOpen: string;
   menuClose: string;
   tagline: string;
@@ -49,6 +52,7 @@ function enChrome(): Chrome {
     homeLabel: "SynthLink home",
     nav: [
       { key: "services", label: "Services", href: routes.services },
+      { key: "pricing", label: "Pricing", href: routes.pricing },
       { key: "how", label: "How it works", href: routes.howItWorks },
       { key: "wins", label: "Wall of Wins", href: routes.wallOfWins },
       { key: "agencies", label: "For agencies", href: routes.agencies },
@@ -61,6 +65,8 @@ function enChrome(): Chrome {
     cta: "Get 5 free positions",
     ctaHref: "/contact#start",
     wechat: "WeChat",
+    login: "Student log in",
+    loginHref: config.studentLoginUrl,
     menuOpen: "Open menu",
     menuClose: "Close menu",
     tagline:
@@ -74,6 +80,7 @@ function enChrome(): Chrome {
           { key: "s2", label: "Internal referral", href: "/services#services" },
           { key: "s3", label: "ATS résumé + cover letter", href: "/services#services" },
           { key: "s4", label: "Packages", href: "/services#packages" },
+          { key: "s5", label: "Pricing", href: routes.pricing },
         ],
       },
       {
@@ -85,6 +92,7 @@ function enChrome(): Chrome {
           { key: "blog", label: "Blog", href: routes.blog },
           { key: "faq", label: "FAQ", href: routes.faq },
           { key: "contact", label: "Contact", href: routes.contact },
+          ...(config.studentLoginUrl ? [{ key: "login", label: "Student log in", href: config.studentLoginUrl }] : []),
         ],
       },
       ...(legal.length ? [{ title: "Legal", links: legal }] : []),
@@ -112,6 +120,7 @@ function zhChrome(): Chrome {
     homeLabel: "SynthLink 首页",
     nav: [
       { key: "services", label: "服务", href: "/zh#services" },
+      { key: "pricing", label: "价格", href: "/zh#pricing" },
       { key: "how", label: "流程", href: "/zh#how" },
       { key: "wins", label: "喜报墙", href: routes.wallOfWins },
       { key: "agencies", label: "机构合作", href: "/zh#agencies" },
@@ -124,6 +133,8 @@ function zhChrome(): Chrome {
     cta: "免费领取 5 个职位",
     ctaHref: "/zh#start",
     wechat: "微信",
+    login: "学员登录",
+    loginHref: config.studentLoginUrl,
     menuOpen: "打开菜单",
     menuClose: "关闭菜单",
     tagline: "面向留学生的简历投递、内推与 ATS 简历服务。真人投递，每一次投递都有记录。",
@@ -136,6 +147,7 @@ function zhChrome(): Chrome {
           { key: "s2", label: "内推", href: "/zh#services" },
           { key: "s3", label: "ATS 简历与求职信", href: "/zh#services" },
           { key: "s4", label: "套餐", href: "/zh#packages" },
+          { key: "s5", label: "价格", href: "/zh#pricing" },
         ],
       },
       {
@@ -147,6 +159,7 @@ function zhChrome(): Chrome {
           { key: "blog", label: "博客", href: routes.blog },
           { key: "faq", label: "常见问题", href: "/zh#faq" },
           { key: "contact", label: "联系我们", href: "/zh#start" },
+          ...(config.studentLoginUrl ? [{ key: "login", label: "学员登录", href: config.studentLoginUrl }] : []),
         ],
       },
       { title: "条款", links: legal },

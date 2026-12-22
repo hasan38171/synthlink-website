@@ -3,6 +3,7 @@ import { PageShell } from "@/components/page-shell";
 import { ButtonLink, Container, PageHero, Section } from "@/components/ui";
 import { MailIcon, WhatsAppIcon } from "@/components/icons";
 import { CopyButton } from "@/components/copy-button";
+import { WeChatButton } from "@/components/contact-buttons";
 import { LeadSection } from "@/components/lead-section";
 import { config, hasEmail, hasWechat, whatsappUrl } from "@/lib/config";
 import { breadcrumbLd, pageMetadata, webPageLd } from "@/lib/seo";
@@ -58,15 +59,18 @@ export default function ContactPage() {
                     {config.wechatId ? <span className="text-lg font-semibold select-all">{config.wechatId}</span> : null}
                   </div>
                 </div>
-                <span className="text-base leading-normal text-stone">
-                  {config.wechatQrImage && config.wechatId
-                    ? "Scan the code in WeChat, or search the ID."
-                    : config.wechatId
-                      ? "Search the ID in WeChat."
-                      : "Scan the code in WeChat."}{" "}
-                  <span lang="zh-Hans">{config.wechatQrImage ? "扫码添加微信。" : "搜索微信号添加。"}</span>
-                </span>
+                {config.wechatQrImage || config.wechatId ? (
+                  <span className="text-base leading-normal text-stone">
+                    {config.wechatQrImage && config.wechatId
+                      ? "Scan the code in WeChat, or search the ID."
+                      : config.wechatId
+                        ? "Search the ID in WeChat."
+                        : "Scan the code in WeChat."}{" "}
+                    <span lang="zh-Hans">{config.wechatQrImage ? "扫码添加微信。" : "搜索微信号添加。"}</span>
+                  </span>
+                ) : null}
                 {config.wechatId ? <CopyButton text={config.wechatId} label="Copy WeChat ID" done="WeChat ID copied" /> : null}
+                {config.wecomContactUrl ? <WeChatButton className="mt-auto w-full" /> : null}
               </div>
             ) : null}
             {hasEmail() ? (

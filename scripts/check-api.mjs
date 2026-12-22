@@ -2,6 +2,7 @@
  * Exercises POST /api/lead against `next start`, with a local mock in place of the email API
  * (EMAIL_API_URL). Fake data only. Run after `npm run build`.
  *   - valid lead and partner forms send one email each, with the right subject, body and attachment
+ *   - the plan and the group members are in the email; an unknown plan is refused
  *   - missing fields come back as 422 with a message per field
  *   - honeypot filled / sent too fast: answered "ok", nothing sent
  *   - a résumé that is not really a PDF is refused
@@ -77,6 +78,14 @@ try {
     for (const s of ["Name: Test Person", "Data Analyst", "Page: /contact", "Asia/Karachi", "Résumé: attached (cv.pdf)"]) if (!e.text.includes(s)) fail(`valid lead: body missing "${s}"`);
     if (e.attachments?.[0]?.filename !== "cv.pdf" || Buffer.from(e.attachments[0].content, "base64").toString().slice(0, 4) !== "%PDF") fail("valid lead: résumé not attached");
   }
+
+  // plan and group members
+  r = await post(3995, lead({ plan: "Group of 2", groupMembers: "Test Friend" }));
+  if (r.status !== 200 || !sent.at(-1).body.text.includes("Plan: Group of 2\nGroup members: Test Friend")) fail("group lead: plan or group members missing in the email");
+  r = await post(3995, lead({ plan: "On your own", groupMembers: "Test Friend" }));
+  if (r.status !== 200 || !sent.at(-1).body.text.includes("Plan: On your own") || sent.at(-1).body.text.includes("Group members")) fail("single lead: should list the plan and no group members");
+  r = await post(3995, lead({ plan: "Something else" }));
+  if (r.status !== 422 || !r.body.fields?.plan) fail(`unknown plan: got ${r.status}`);
 
   // partner
   const p = new FormData();

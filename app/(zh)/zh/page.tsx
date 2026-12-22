@@ -1,10 +1,17 @@
+import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { ArrowLink, ButtonLink, Container, PictureSlot, Section, SectionHead, StepNumber, cx } from "@/components/ui";
 import { CheckIcon, CrossIcon, DocIcon, PeopleIcon, SendIcon, WhatsAppIcon } from "@/components/icons";
 import { CountersRow, LogoStrip, ResultCard } from "@/components/results";
+import { CompareTable } from "@/components/compare-table";
+import { FlowChips } from "@/components/flow-chips";
+import { WeChatButton } from "@/components/contact-buttons";
+import { StepCard } from "@/components/step-card";
+import { PricingBlock } from "@/components/pricing-block";
 import { FaqList } from "@/components/faq-list";
+import { pricingHead, priceSummary } from "@/content/pricing";
 import { cases } from "@/content/results";
 import { config, hasWechat, joinParts, whatsappUrl, zhMonth, SITE_URL } from "@/lib/config";
 import { faqLd, pageMetadata } from "@/lib/seo";
@@ -19,26 +26,24 @@ export const metadata = pageMetadata({
   languages,
 });
 
-const steps = [
-  ["发送简历", "你的简历、求职要求和所选套餐。"],
-  ["整理需求表", "每一条要求都变成我们核对的规则。"],
-  ["寻找并核对岗位", "每个岗位都完整阅读，逐条核对你的规则。"],
-  ["投递与内推", "每次投递都有截图；内推只来自员工的真实回复。"],
-  ["随时掌握进度", "实时进度链接；面试邮件当天转达；每日岗位清单。"],
-];
+type Step = { title: string; text: string; flow?: ComponentProps<typeof FlowChips> };
 
-const compareRows = [
-  ["在雇主官网投递", "可以，但要花大量时间", "常卡在登录环节", "可以，由真人完成"],
-  ["回答筛选问题", "可以", "常被跳过", "可以，依据你的资料"],
-  ["每个岗位核对你的要求", "看你有没有时间", "关键词匹配", "每条规则、每个岗位"],
-  ["每次投递的证明", "自己记录", "后台状态", "每条记录都有截图"],
-  ["员工内推", "取决于你认识谁", "没有", "有，同意后才计费"],
+const steps: Step[] = [
+  { title: "发送简历", text: "你的简历、求职要求和所选套餐。" },
+  { title: "整理需求表", text: "每一条要求都变成我们核对的规则。" },
+  { title: "寻找并核对岗位", text: "每个岗位都完整阅读，逐条核对你的规则。", flow: { items: ["搜索", "完整阅读职位描述", "适合你"] } },
+  {
+    title: "投递与内推",
+    text: "每次投递都有截图；内推只来自员工的真实回复。",
+    flow: { items: ["新岗位", "团队在雇主官网投递", "截图已保存"] },
+  },
+  { title: "随时掌握进度", text: "在学员中心查看进度；面试邮件当天转达；每日岗位清单。" },
 ];
 
 const packages = [
-  { name: "标准版", text: "按需求表匹配岗位，核心核对，每次投递有截图，实时进度链接。" },
+  { name: "标准版", text: "按需求表匹配岗位，核心核对，每次投递有截图，可在学员中心查看。" },
   { name: "高级版", featured: true, text: "标准版全部内容，另加：确认接受国际学生、只投直招雇主、每家公司一个岗位、只投 24–48 小时内发布的岗位。" },
-  { name: "员工内推", text: "联系目标公司员工，每个岗位一条个性化消息，同意后才计数。" },
+  { name: "员工内推", text: "针对你投递的岗位，联系该公司员工，每个岗位一条个性化消息，同意后才计数。" },
   { name: "ATS 简历 + 求职信", text: "保留原版式按岗位定制，每个岗位一封求职信。" },
 ];
 
@@ -55,19 +60,25 @@ export default function ChineseHomePage() {
 
   return (
     <PageShell locale="zh" current="home" jsonLd={[faqLd(faq.map((f) => ({ q: f.q, a: f.a })))]}>
-      <Section id="top" className="pt-[clamp(48px,7vw,88px)]">
-        <div className="mx-auto flex max-w-[960px] flex-col items-center gap-[22px] text-center">
+      <Section id="top" className="pt-[clamp(48px,7vw,88px)] pb-[clamp(48px,6vw,80px)]">
+        <div className="mx-auto grid max-w-container items-center gap-x-14 gap-y-12 lg2:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="mx-auto flex max-w-[960px] flex-col items-center gap-[22px] text-center lg2:mx-0 lg2:items-start lg2:text-left">
           <span className="rounded-pill border border-mint-line bg-mint px-4 py-2 text-sm font-semibold text-green-hover">简历投递 · 员工内推 · 美国与香港</span>
-          <h1 className="text-h1 font-extrabold text-balance">
+          <h1 className="text-h1 font-extrabold text-balance lg2:text-[clamp(44px,4.7vw,60px)]">
             由<span className="mark-highlight">真人</span>替你投递，更快拿到面试
           </h1>
           <p className="max-w-[720px] text-lead text-pretty text-stone">
             我们的团队按你的书面要求逐项核对每个岗位，在雇主官网完成投递，每次投递都保存截图。员工内推只有在员工同意后才计费。
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3 lg2:justify-start">
             <ButtonLink href="/zh#start" className="px-7">
               免费领取 5 个职位
             </ButtonLink>
+            {config.studentLoginUrl ? (
+              <ButtonLink href={config.studentLoginUrl} variant="outline" className="px-6">
+                学员登录
+              </ButtonLink>
+            ) : null}
             {wa ? (
               <ButtonLink href={wa} variant="outline" className="px-6">
                 <WhatsAppIcon size={20} />
@@ -75,7 +86,7 @@ export default function ChineseHomePage() {
               </ButtonLink>
             ) : null}
           </div>
-          <ul className="m-0 flex list-none flex-wrap justify-center gap-x-[22px] gap-y-2 p-0 text-[15px] text-stone">
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-x-[22px] gap-y-2 p-0 text-[15px] text-stone lg2:justify-start">
             {["真人投递", "每次投递都有截图", "内推同意后才计费"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <CheckIcon />
@@ -85,46 +96,10 @@ export default function ChineseHomePage() {
           </ul>
         </div>
 
-        <div className="mx-auto mt-14 max-w-[1080px] rounded-t-band bg-mint px-[clamp(14px,3vw,28px)] pt-[clamp(14px,3vw,28px)]">
-          <div className="rounded-t-[18px] border border-b-0 border-mint-line-soft bg-white p-[clamp(16px,3vw,28px)] shadow-[0_-6px_30px] shadow-deep-green/6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-              <p className="flex flex-wrap items-center gap-2 font-heading text-lg font-bold">
-                学员 A · 实时进度
-                <span className="rounded-pill border border-line px-2 py-0.5 font-body text-xs font-semibold text-stone">示例</span>
-              </p>
-              <span className="rounded-pill bg-mint px-3 py-1.5 text-[13px] font-semibold text-green-hover">无需登录</span>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-pill bg-line-soft" role="img" aria-label="示例进度：150 个中已投递 100 个">
-              <div className="h-2.5 w-[66%] bg-bright-green" />
-            </div>
-            <dl className="mt-4 mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(min(120px,100%),1fr))] gap-2.5">
-              {[
-                ["100", "已投递"],
-                ["8", "今日"],
-                ["50", "剩余"],
-                ["150", "套餐"],
-              ].map(([n, l]) => (
-                <div key={l} className="flex flex-col-reverse rounded-input border border-line-soft bg-off-white px-3.5 py-3">
-                  <dt className="text-[13px] text-stone">{l}</dt>
-                  <dd className="m-0 font-heading text-2xl font-extrabold">{n}</dd>
-                </div>
-              ))}
-            </dl>
-            <ul className="m-0 flex list-none flex-col p-0 text-[15px]">
-              {[
-                ["Data Scientist, Risk · 纽约", "已投递 · 有截图", "text-green"],
-                ["Software Engineer · 旧金山", "已投递 · 有截图", "text-green"],
-                ["Strategy Analyst · 香港", "内推已同意", "text-green"],
-                ["Data Analyst · 芝加哥", "排队中", "text-queued-amber"],
-              ].map(([job, status, color]) => (
-                <li key={job} className="flex flex-wrap justify-between gap-x-3 gap-y-1.5 border-t border-line-soft py-3">
-                  <span>{job}</span>
-                  <span className={cx("font-semibold", color)}>{status}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="mx-auto w-full max-w-[620px] min-w-0 pr-3 lg2:max-w-none">
+          <StepCard locale="zh" />
         </div>
+      </div>
       </Section>
 
       <LogoStrip
@@ -157,7 +132,7 @@ export default function ChineseHomePage() {
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(300px,100%),1fr))] gap-5">
             {[
               { icon: <SendIcon />, title: "简历投递", text: "按你的要求匹配岗位，在雇主官网完成投递，每次投递都有截图。", counted: "按投递次数计" },
-              { icon: <PeopleIcon />, title: "员工内推", text: "我们针对具体岗位，向目标公司的员工发送个性化消息，直到有员工同意内推你。", counted: "员工同意后才计费" },
+              { icon: <PeopleIcon />, title: "员工内推", text: "针对你投递的岗位，联系该公司员工并发送个性化消息，直到有员工同意内推你。", counted: "员工同意后才计费" },
               { icon: <DocIcon />, title: "ATS 简历与求职信", text: "保留你原有的版式，按每个岗位描述定制简历，并为每个岗位撰写求职信。", counted: "按份计" },
             ].map((s) => (
               <article key={s.title} className="flex flex-col gap-3.5 rounded-card border border-line bg-white p-7">
@@ -178,11 +153,12 @@ export default function ChineseHomePage() {
         <Container className="flex flex-col gap-8">
           <SectionHead title="服务流程" sub="五个步骤，每一步你都看得到。" />
           <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4 p-0">
-            {steps.map(([title, text], i) => (
+            {steps.map(({ title, text, flow }, i) => (
               <li key={title} className="flex flex-col gap-2.5 rounded-[20px] bg-off-white p-6">
                 <StepNumber n={i + 1} />
                 <strong className="text-lg">{title}</strong>
                 <span className="text-base leading-[1.55] text-text-2">{text}</span>
+                {flow ? <FlowChips {...flow} className="mt-auto pt-2" /> : null}
               </li>
             ))}
           </ol>
@@ -231,7 +207,7 @@ export default function ChineseHomePage() {
           <SectionHead title="看得见的证明" sub="我们工作时你能看到什么，无需等待报告。" />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
             {[
-              ["进度链接截图", "实时进度链接", "每个岗位、公司和状态，对照你的套餐逐日更新，无需登录。"],
+              ["学员中心截图", "你的学员中心", "用顾问提供的账号登录后，可查看每个岗位、投递截图和状态。"],
               ["投递截图", "投递时即时截图", "在提交的那一刻截图并保存在该岗位记录中，每一份申请都可查。"],
               ["面试邮件提醒", "面试邮件当天转达", "面试邀请与在线测评附简要说明转给你，不错过任何截止日期。"],
             ].map(([slot, title, text]) => (
@@ -263,45 +239,13 @@ export default function ChineseHomePage() {
       <Section className="py-12">
         <Container className="flex flex-col gap-8">
           <SectionHead title="对比一览" />
-          <div className="overflow-x-auto rounded-card border border-line bg-white" tabIndex={0} role="region" aria-label="对比一览">
-            <table className="w-full min-w-[760px] border-collapse text-base">
-              <thead>
-                <tr className="text-left">
-                  <td className="border-b border-line px-[22px] py-[18px]" />
-                  <th scope="col" className="border-b border-line px-[22px] py-[18px] font-semibold text-stone">
-                    自己投递
-                  </th>
-                  <th scope="col" className="border-b border-line px-[22px] py-[18px] font-semibold text-stone">
-                    批量投递工具
-                  </th>
-                  <th scope="col" className="border-b border-mint-line bg-mint px-[22px] py-[18px] font-heading font-extrabold text-green-hover">
-                    SynthLink
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {compareRows.map(([label, diy, tools, us], i) => {
-                  const last = i === compareRows.length - 1;
-                  return (
-                    <tr key={label}>
-                      <th scope="row" className={cx("px-[22px] py-4 text-left font-semibold", !last && "border-b border-line-soft")}>
-                        {label}
-                      </th>
-                      <td className={cx("px-[22px] py-4 text-text-2", !last && "border-b border-line-soft")}>{diy}</td>
-                      <td className={cx("px-[22px] py-4 text-text-2", !last && "border-b border-line-soft")}>{tools}</td>
-                      <td className={cx("bg-mint-soft px-[22px] py-4 font-semibold", !last && "border-b border-mint-line-soft")}>{us}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <CompareTable locale="zh" />
         </Container>
       </Section>
 
       <Section id="packages" className="py-14">
         <Container className="flex flex-col gap-8">
-          <SectionHead title="按需选择，按量报价" sub="价格请咨询；美国与香港分别报价。" />
+          <SectionHead title="按需选择" sub={`${priceSummary.zh}。`} subClass="max-w-[760px]" />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
             {packages.map((p) => (
               <article key={p.name} className={cx("flex flex-col gap-3 rounded-card bg-white p-[26px]", p.featured ? "border-2 border-green" : "border border-line")}>
@@ -316,10 +260,18 @@ export default function ChineseHomePage() {
               </article>
             ))}
           </div>
-          <ArrowLink href="/services#packages" className="self-center">
-            比较套餐 →
-          </ArrowLink>
+          <div className="flex flex-wrap justify-center gap-x-8">
+            <ArrowLink href="/zh#pricing">查看价格 →</ArrowLink>
+            <ArrowLink href="/services#packages">比较套餐 →</ArrowLink>
+          </div>
         </Container>
+      </Section>
+
+      <Section id="pricing" className="py-14">
+        <div className="flex flex-col gap-8">
+          <SectionHead title={pricingHead.zh.title} sub={pricingHead.zh.sub} />
+          <PricingBlock locale="zh" />
+        </div>
       </Section>
 
       <Section id="agencies" className="pb-14">
@@ -328,7 +280,7 @@ export default function ChineseHomePage() {
             <p className="text-[13px] font-bold tracking-[0.08em] text-light-green">面向留学与求职机构</p>
             <h2 className="text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.03em]">为合作机构提供求职执行服务</h2>
             <p className="text-lg leading-[1.6] text-footer-text">
-              机构提供学生与需求，我们负责岗位匹配、投递、内推与实时进度；学生看到的页面不显示 SynthLink 品牌。
+              机构提供学生与需求，我们负责岗位匹配、投递与内推，并为每位学生提供学员中心，页面不显示 SynthLink 名称。
             </p>
           </div>
           <ButtonLink href="/zh#start" variant="light" className="shrink-0">
@@ -375,8 +327,11 @@ export default function ChineseHomePage() {
                       ? `扫码，或搜索微信号 ${config.wechatId}`
                       : config.wechatId
                         ? `搜索微信号 ${config.wechatId}`
-                        : "扫码添加微信"}
+                        : config.wechatQrImage
+                          ? "扫码添加微信"
+                          : "直接联系我们的团队"}
                   </span>
+                  {config.wecomContactUrl ? <WeChatButton size="md" label="添加微信" className="self-start" /> : null}
                 </div>
               </div>
             ) : null}

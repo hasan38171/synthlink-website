@@ -5,6 +5,32 @@ export function cx(...c: Array<string | false | null | undefined>) {
   return c.filter(Boolean).join(" ");
 }
 
+/** <Link> for pages of this site, <a> for everything else (web addresses open in a new tab). */
+export function SmartLink({
+  href,
+  children,
+  ...rest
+}: {
+  href: string;
+  className?: string;
+  children: ReactNode;
+  onClick?: () => void;
+  "aria-label"?: string;
+}) {
+  if (/^(https?:|mailto:|tel:)/.test(href)) {
+    return (
+      <a href={href} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} {...rest}>
+      {children}
+    </Link>
+  );
+}
+
 type Variant = "primary" | "outline" | "light" | "darkOutline";
 type Size = "lg" | "md" | "block";
 
@@ -42,18 +68,10 @@ export function ButtonLink({
     sizes[size],
     className,
   );
-  const external = /^(https?:|mailto:|tel:)/.test(href);
-  if (external) {
-    return (
-      <a href={href} className={cls} {...(href.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} {...rest}>
-        {children}
-      </a>
-    );
-  }
   return (
-    <Link href={href} className={cls} {...rest}>
+    <SmartLink href={href} className={cls} {...rest}>
       {children}
-    </Link>
+    </SmartLink>
   );
 }
 

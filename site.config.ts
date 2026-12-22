@@ -11,6 +11,8 @@ const siteConfig: SiteConfig = {
   whatsappMessage: "Hi SynthLink, I'd like my 5 free sample positions.",
   wechatId: "",
   wechatQrImage: "", // put the file in /public and write its path, e.g. "/wechat-qr.png"
+  wecomContactUrl: "", // WeCom "Contact me" link, https://work.weixin.qq.com/ca/… — when set, every WeChat button opens it
+  studentLoginUrl: "https://student.synthlinkglobal.com/login", // empty hides every "Student log in" link
   email: "",
 
   legalName: "",
@@ -22,7 +24,14 @@ const siteConfig: SiteConfig = {
   replyTime: "", // partner form, e.g. "one working day"
   startTimeline: "", // e.g. "Within 2 working days"
 
-  setupFee: "", // e.g. "US$100" — must be set before the production launch
+  // US dollars. Change a number here and every price on the site follows.
+  pricing: {
+    perSubmission: 1.2,
+    minimum: 100, // submissions per student
+    group2Discount: 20, // % off for each student in a group of 2
+    group3Discount: 30, // % off for each student in a group of 3
+    premiumPerSubmission: "", // e.g. 2.5 — empty shows "Price on request"
+  },
   refundTime: "", // e.g. "7 working days"
 
   counters: { offers: null, interviews: null, referralsAgreed: null, studentsServed: null },

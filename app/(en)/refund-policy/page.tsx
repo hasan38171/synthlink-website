@@ -1,7 +1,9 @@
 import { PageShell } from "@/components/page-shell";
 import { LegalPage } from "@/components/legal-page";
 import { refundPolicyDate } from "@/content/legal";
+import { refundRule } from "@/content/pricing";
 import { config } from "@/lib/config";
+import { planPrices, refund, usd, usdShort } from "@/lib/pricing";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -12,15 +14,15 @@ export const metadata = pageMetadata({
 });
 
 export default function RefundPolicyPage() {
-  const fee = config.setupFee ? ` of ${config.setupFee}` : "";
+  const { minimum, group2Discount, group3Discount } = config.pricing;
+  const ex = refund(planPrices(config.pricing).solo.unit, minimum * 2, Math.round(minimum / 2));
   return (
     <PageShell jsonLd={[breadcrumbLd([{ name: "Refund policy", path: "/refund-policy" }])]}>
       <LegalPage eyebrow="Legal" title="Refund policy" date={refundPolicyDate}>
-        <p>You can cancel at any time.</p>
+        <p>{refundRule.en}</p>
         <ul>
           <li>
-            <strong>Résumé submission:</strong> we refund what you paid, minus the submissions already made (at your package&apos;s price
-            per submission) and a one-time setup fee{fee}. The setup fee covers onboarding, your requirement sheet and payment costs.
+            <strong>Résumé submission:</strong> every submission you paid for that we have not made is refunded at the price you paid.
           </li>
           <li>
             <strong>Internal referral:</strong> referrals that employees already agreed to give are not refunded; the unused part is
@@ -44,7 +46,13 @@ export default function RefundPolicyPage() {
         </p>
         <h2>Example</h2>
         <p>
-          You paid for 200 submissions and cancel after 50. Refund = amount paid − (50 × your price per submission) − setup fee.
+          You paid for {ex.bought} submissions at {usd(ex.unit)} ({usdShort(ex.paid)}) and cancel after {ex.made}. Refund = {usdShort(ex.paid)} −{" "}
+          {ex.made} × {usd(ex.unit)} = {usdShort(ex.refund)}.
+        </p>
+        <h2>Group buy</h2>
+        <p>
+          Groups of 2 save {group2Discount}% and groups of 3 save {group3Discount}%. Each member buys at least {minimum} submissions, and all
+          members pay within the same 7 days. The discount stays for everyone if a member later stops. Refunds use the price you paid.
         </p>
       </LegalPage>
     </PageShell>

@@ -1,4 +1,4 @@
-import { hasWechat, whatsappUrl } from "@/lib/config";
+import { wechatUrl, whatsappUrl } from "@/lib/config";
 import { LeadForm } from "./forms";
 import { Section } from "./ui";
 
@@ -13,7 +13,7 @@ export function LeadSection() {
             Send your résumé and target roles. Within 48 hours we send 5 positions matched to your requirements.
           </p>
         </div>
-        <LeadForm page="/contact" contact={{ whatsapp: whatsappUrl(), wechatHref: hasWechat() ? "/contact#wechat" : "" }} />
+        <LeadForm page="/contact" contact={{ whatsapp: whatsappUrl(), wechatHref: wechatUrl() }} />
       </div>
     </Section>
   );

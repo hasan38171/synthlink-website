@@ -1,6 +1,7 @@
 import { config, hasWechat, whatsappUrl } from "@/lib/config";
 import { services } from "@/content/services";
 import { faqGroups } from "@/content/faq";
+import { priceSummary, refundRule } from "@/content/pricing";
 import { getPosts } from "@/lib/blog";
 import { pendingRoutes } from "@/lib/routes";
 import { absolute } from "@/lib/seo";
@@ -19,7 +20,9 @@ export function GET() {
   lines.push("- Markets: United States, Hong Kong");
   lines.push("- Languages: English, Chinese (中文)");
   lines.push("- Free start: 5 sample positions matched to your requirements, within 48 hours");
-  lines.push("- Payment: card, WeChat Pay or Alipay. Prices on request; US and Hong Kong are priced separately.");
+  lines.push(`- Prices (US dollars): ${priceSummary.en}`);
+  lines.push(`- Refunds: ${refundRule.en}`);
+  lines.push("- Payment: card, WeChat Pay or Alipay.");
   lines.push("- No service can honestly guarantee interviews or offers, and we don't.", "");
 
   lines.push("## Services and how each is counted", "");
@@ -37,6 +40,7 @@ export function GET() {
   const pages: Array<[string, string, string]> = [
     ["Home", "/", "What SynthLink is, services, process, results"],
     ["Services", "/services", "Every service, how it is counted, the nine checks, Standard vs Premium"],
+    ["Pricing", "/pricing", "Price per submission, group discounts, refund example and comparison"],
     ["How it works", "/how-it-works", "Five steps from résumé to first submissions"],
     ["Wall of Wins", "/wall-of-wins", "Offers, interviews and referrals students received"],
     ["For agencies", "/agencies", "Partnerships for study-abroad and career agencies"],

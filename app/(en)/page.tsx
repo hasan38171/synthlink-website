@@ -1,10 +1,16 @@
+import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
 import { ArrowLink, ButtonLink, Container, Section, SectionHead, PictureSlot, StepNumber, cx } from "@/components/ui";
 import { CheckIcon, CrossIcon, DocIcon, PeopleIcon, SendIcon, WhatsAppIcon } from "@/components/icons";
 import { CountersRow, LogoStrip, ResultCard } from "@/components/results";
+import { CompareTable } from "@/components/compare-table";
+import { FlowChips } from "@/components/flow-chips";
+import { WeChatButton } from "@/components/contact-buttons";
+import { StepCard } from "@/components/step-card";
 import { FaqList } from "@/components/faq-list";
+import { priceSummary } from "@/content/pricing";
 import { cases } from "@/content/results";
 import { homeFaq } from "@/content/faq";
 import { config, hasWechat, joinParts, whatsappUrl, SITE_URL } from "@/lib/config";
@@ -18,30 +24,32 @@ export const metadata = pageMetadata({
   languages: { en: SITE_URL, "zh-Hans": `${SITE_URL}/zh`, "x-default": SITE_URL },
 });
 
-const steps = [
-  ["Send your résumé", "Your résumé, your requirements and the package you choose."],
-  ["We write your requirement sheet", "Every requirement becomes a rule we check."],
-  ["We find and check", "Each position is read in full and checked against your rules."],
-  ["We submit and refer", "A screenshot for each submission; referrals only from real replies."],
-  ["You stay updated", "A live link, interview emails passed on the same day, daily lists."],
-];
+type Step = { title: string; text: string; flow?: ComponentProps<typeof FlowChips> };
 
-const compareRows = [
-  ["Applies on the employer's own site", "Yes, after hours of work", "Often stops at sign-ins", "Yes, finished by a person"],
-  ["Screening questions answered", "Yes", "Often skipped", "Yes, from your profile"],
-  ["Every job checked against your requirements", "If you have time", "Keyword match", "Every rule, every job"],
-  ["Proof of each submission", "Your own notes", "A dashboard status", "A screenshot on every row"],
-  ["Referrals from employees", "If you know someone", "No", "Yes, charged only when agreed"],
+const steps: Step[] = [
+  { title: "Send your résumé", text: "Your résumé, your requirements and the package you choose." },
+  { title: "We write your requirement sheet", text: "Every requirement becomes a rule we check." },
+  {
+    title: "We find and check",
+    text: "Each position is read in full and checked against your rules.",
+    flow: { items: ["Search", "Read the full description", "Fits you"] },
+  },
+  {
+    title: "We submit and refer",
+    text: "A screenshot for each submission; referrals only from real replies.",
+    flow: { items: ["New position", "Team applies on employer's site", "Screenshot saved"] },
+  },
+  { title: "You stay updated", text: "Your student portal, interview emails passed on the same day, daily lists." },
 ];
 
 const packages = [
-  { name: "Standard", text: "Positions matched to your sheet, core checks, a screenshot for each, live link." },
+  { name: "Standard", text: "Positions matched to your sheet, core checks, a screenshot for each, student portal." },
   {
     name: "Premium",
     featured: true,
     text: "Standard plus open-to-international checks, direct employers, one role per company, posted in the last 24–48 hours.",
   },
-  { name: "Internal referral", text: "Employees at your target companies, a personal message per role, counted only when agreed." },
+  { name: "Internal referral", text: "A personal message to employees about the role you applied for, counted only when agreed." },
   { name: "ATS résumé + cover letter", text: "Tailored to each job in your own layout, with a letter written per role." },
 ];
 
@@ -52,22 +60,28 @@ export default function HomePage() {
   return (
     <PageShell current="home" jsonLd={[websiteLd(), faqLd(faq.map((f) => ({ q: f.q, a: f.a })))]}>
       {/* Hero */}
-      <Section id="top" className="pt-[clamp(48px,7vw,88px)]">
-        <div className="mx-auto flex max-w-[960px] flex-col items-center gap-[22px] text-center">
+      <Section id="top" className="pt-[clamp(48px,7vw,88px)] pb-[clamp(48px,6vw,80px)]">
+        <div className="mx-auto grid max-w-container items-center gap-x-14 gap-y-12 lg2:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <div className="mx-auto flex max-w-[960px] flex-col items-center gap-[22px] text-center lg2:mx-0 lg2:items-start lg2:text-left">
           <span className="rounded-pill border border-mint-line bg-mint px-4 py-2 text-sm font-semibold text-green-hover">
             Résumé submission · Internal referrals · US and Hong Kong
           </span>
-          <h1 className="text-h1 font-extrabold text-balance">
+          <h1 className="text-h1 font-extrabold text-balance lg2:text-[clamp(44px,4.7vw,60px)]">
             Land interviews faster with <span className="mark-highlight">real people</span> applying for you
           </h1>
           <p className="max-w-[720px] text-lead text-pretty text-stone">
             Our team checks every job against your written requirements, applies on the employer&apos;s own website, and keeps a
             screenshot of every submission. Referrals are charged only when an employee agrees.
           </p>
-          <div className="flex flex-wrap justify-center gap-3">
+          <div className="flex flex-wrap justify-center gap-3 lg2:justify-start">
             <ButtonLink href="/contact#start" className="px-7">
               Get 5 free positions
             </ButtonLink>
+            {config.studentLoginUrl ? (
+              <ButtonLink href={config.studentLoginUrl} variant="outline" className="px-6">
+                Student log in
+              </ButtonLink>
+            ) : null}
             {wa ? (
               <ButtonLink href={wa} variant="outline" className="px-6">
                 <WhatsAppIcon size={20} />
@@ -75,7 +89,7 @@ export default function HomePage() {
               </ButtonLink>
             ) : null}
           </div>
-          <ul className="m-0 flex list-none flex-wrap justify-center gap-x-[22px] gap-y-2 p-0 text-[15px] text-stone">
+          <ul className="m-0 flex list-none flex-wrap justify-center gap-x-[22px] gap-y-2 p-0 text-[15px] text-stone lg2:justify-start">
             {["Real people apply", "A screenshot for every submission", "Referrals charged only when agreed"].map((t) => (
               <li key={t} className="flex items-center gap-1.5">
                 <CheckIcon />
@@ -85,49 +99,10 @@ export default function HomePage() {
           </ul>
         </div>
 
-        {/* Illustration card */}
-        <div className="mx-auto mt-14 max-w-[1080px] rounded-t-band bg-mint px-[clamp(14px,3vw,28px)] pt-[clamp(14px,3vw,28px)]">
-          <div className="rounded-t-[18px] border border-b-0 border-mint-line-soft bg-white p-[clamp(16px,3vw,28px)] shadow-[0_-6px_30px] shadow-deep-green/6">
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2.5">
-              <p className="flex flex-wrap items-center gap-2 font-heading text-lg font-bold">
-                Student A · live progress
-                <span className="rounded-pill border border-line px-2 py-0.5 font-body text-xs font-semibold tracking-[0.04em] text-stone uppercase">
-                  Example
-                </span>
-              </p>
-              <span className="rounded-pill bg-mint px-3 py-1.5 text-[13px] font-semibold text-green-hover">No login needed</span>
-            </div>
-            <div className="h-2.5 overflow-hidden rounded-pill bg-line-soft" role="img" aria-label="Example progress: 100 of 150 submitted">
-              <div className="h-2.5 w-[66%] bg-bright-green" />
-            </div>
-            <dl className="mt-4 mb-[18px] grid grid-cols-[repeat(auto-fit,minmax(min(120px,100%),1fr))] gap-2.5">
-              {[
-                ["100", "Submitted"],
-                ["8", "Today"],
-                ["50", "Remaining"],
-                ["150", "Package"],
-              ].map(([n, l]) => (
-                <div key={l} className="flex flex-col-reverse rounded-input border border-line-soft bg-off-white px-3.5 py-3">
-                  <dt className="text-[13px] text-stone">{l}</dt>
-                  <dd className="m-0 font-heading text-2xl font-extrabold">{n}</dd>
-                </div>
-              ))}
-            </dl>
-            <ul className="m-0 flex list-none flex-col p-0 text-[15px]">
-              {[
-                ["Data Scientist, Risk · New York", "Submitted · screenshot", "text-green"],
-                ["Software Engineer · San Francisco", "Submitted · screenshot", "text-green"],
-                ["Strategy Analyst · Hong Kong", "Referral agreed", "text-green"],
-                ["Data Analyst · Chicago", "Queued", "text-queued-amber"],
-              ].map(([job, status, color]) => (
-                <li key={job} className="flex flex-wrap justify-between gap-x-3 gap-y-1.5 border-t border-line-soft py-3">
-                  <span>{job}</span>
-                  <span className={cx("font-semibold", color)}>{status}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="mx-auto w-full max-w-[620px] min-w-0 pr-3 lg2:max-w-none">
+          <StepCard />
         </div>
+      </div>
       </Section>
 
       <LogoStrip
@@ -179,7 +154,7 @@ export default function HomePage() {
               {
                 icon: <PeopleIcon />,
                 title: "Internal referral",
-                text: "We reach employees inside your target companies with a personal message about the exact role, until one agrees to refer you.",
+                text: "We reach employees at the company with a personal message about the exact role you applied for, until one agrees to refer you.",
                 counted: "Charged only when an employee agrees",
               },
               {
@@ -208,11 +183,12 @@ export default function HomePage() {
         <Container className="flex flex-col gap-8">
           <SectionHead title="How it works" sub="Five steps, and you can see every one of them." />
           <ol className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(200px,100%),1fr))] gap-4 p-0">
-            {steps.map(([title, text], i) => (
+            {steps.map(({ title, text, flow }, i) => (
               <li key={title} className="flex flex-col gap-2.5 rounded-[20px] bg-off-white p-6">
                 <StepNumber n={i + 1} />
                 <strong className="text-lg">{title}</strong>
                 <span className="text-base leading-[1.55] text-text-2">{text}</span>
+                {flow ? <FlowChips {...flow} className="mt-auto pt-2" /> : null}
               </li>
             ))}
           </ol>
@@ -271,7 +247,7 @@ export default function HomePage() {
           <SectionHead title="Proof you can check" sub="What you see while we work, without asking for a report." />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
             {[
-              ["Progress link screenshot", "A live progress link", "Every position, company and status against your package, day by day. No login needed."],
+              ["Student portal screenshot", "Your student portal", "Every position, its screenshot and status, after you log in with the details from your manager."],
               ["Submission screenshot", "A screenshot at submission", "Taken the moment we submit and kept on the job's row, so every application can be checked."],
               ["Interview email alert", "Interview emails, same day", "Invitations and online assessments reach you with a short summary, so no deadline slips."],
             ].map(([slot, title, text]) => (
@@ -305,46 +281,14 @@ export default function HomePage() {
       <Section className="py-12">
         <Container className="flex flex-col gap-8">
           <SectionHead title="How we compare" />
-          <div className="overflow-x-auto rounded-card border border-line bg-white" tabIndex={0} role="region" aria-label="How we compare">
-            <table className="w-full min-w-[760px] border-collapse text-base">
-              <thead>
-                <tr className="text-left">
-                  <td className="border-b border-line px-[22px] py-[18px]" />
-                  <th scope="col" className="border-b border-line px-[22px] py-[18px] font-semibold text-stone">
-                    Doing it yourself
-                  </th>
-                  <th scope="col" className="border-b border-line px-[22px] py-[18px] font-semibold text-stone">
-                    Mass-apply tools
-                  </th>
-                  <th scope="col" className="border-b border-mint-line bg-mint px-[22px] py-[18px] font-heading font-extrabold text-green-hover">
-                    SynthLink
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {compareRows.map(([label, diy, tools, us], i) => {
-                  const last = i === compareRows.length - 1;
-                  return (
-                    <tr key={label}>
-                      <th scope="row" className={cx("px-[22px] py-4 text-left font-semibold", !last && "border-b border-line-soft")}>
-                        {label}
-                      </th>
-                      <td className={cx("px-[22px] py-4 text-text-2", !last && "border-b border-line-soft")}>{diy}</td>
-                      <td className={cx("px-[22px] py-4 text-text-2", !last && "border-b border-line-soft")}>{tools}</td>
-                      <td className={cx("bg-mint-soft px-[22px] py-4 font-semibold", !last && "border-b border-mint-line-soft")}>{us}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <CompareTable />
         </Container>
       </Section>
 
       {/* Packages */}
       <Section id="packages" className="py-14">
         <Container className="flex flex-col gap-8">
-          <SectionHead title="Pick what you need. We quote the size." sub="Prices on request. US and Hong Kong are priced separately." />
+          <SectionHead title="Pick what you need" sub={`${priceSummary.en}.`} subClass="max-w-[760px]" />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
             {packages.map((p) => (
               <article
@@ -364,9 +308,10 @@ export default function HomePage() {
               </article>
             ))}
           </div>
-          <ArrowLink href="/services#packages" className="self-center">
-            Compare packages →
-          </ArrowLink>
+          <div className="flex flex-wrap justify-center gap-x-8">
+            <ArrowLink href="/pricing">See pricing →</ArrowLink>
+            <ArrowLink href="/services#packages">Compare packages →</ArrowLink>
+          </div>
         </Container>
       </Section>
 
@@ -377,8 +322,8 @@ export default function HomePage() {
             <p className="text-[13px] font-bold tracking-[0.08em] text-light-green">FOR STUDY-ABROAD AND CAREER AGENCIES</p>
             <h2 className="text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.03em]">Job-search operations, done for agencies</h2>
             <p className="text-lg leading-[1.6] text-footer-text">
-              You bring the student and their requirements; we run matching, submission, referral and live progress, with no SynthLink
-              branding on your students&apos; pages.
+              You bring the student and their requirements; we run matching, submission, referral and a student portal for each student,
+              with no SynthLink name on it.
             </p>
           </div>
           <ButtonLink href="/agencies" variant="light" className="shrink-0">
@@ -443,8 +388,11 @@ function WeChatCard() {
             ? `Scan, or add ID ${config.wechatId}`
             : config.wechatId
               ? `Add ID ${config.wechatId}`
-              : "Scan the code in WeChat"}
+              : config.wechatQrImage
+                ? "Scan the code in WeChat"
+                : "Message our team directly"}
         </span>
+        {config.wecomContactUrl ? <WeChatButton size="md" className="self-start" /> : null}
       </div>
     </div>
   );
