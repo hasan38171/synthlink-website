@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { config, SITE_URL, socialLinks, whatsappUrl } from "./config";
+import { planPrices } from "./pricing";
 
 export const SITE_NAME = "SynthLink";
 
@@ -152,6 +153,21 @@ export function serviceLd(s: { name: string; description: string; counted: strin
     ],
     audience: { "@type": "Audience", audienceType: "International students and graduates" },
     url: `${SITE_URL}/services#services`,
+  };
+}
+
+/** /pricing: the single-student price of one résumé submission. */
+export function submissionOfferLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Offer",
+    name: "Résumé submission",
+    price: (planPrices(config.pricing).solo.unit / 100).toFixed(2),
+    priceCurrency: "USD",
+    eligibleQuantity: { "@type": "QuantitativeValue", minValue: config.pricing.minimum, unitText: "submission" },
+    url: absolute("/pricing"),
+    itemOffered: { "@type": "Service", name: "Résumé submission", provider: { "@id": `${SITE_URL}/#organization` } },
+    offeredBy: { "@id": `${SITE_URL}/#organization` },
   };
 }
 

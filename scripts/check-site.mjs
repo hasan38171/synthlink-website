@@ -9,17 +9,24 @@
  *   - no Google: built HTML/JS/CSS never references Google runtime services
  *   - banned words in visible copy (Part 5)
  *   - config fixture: SITE_CONFIG_FIXTURE=empty|sample asserts what must (not) render
+ *   - Issue B: prices follow the config, Premium fallback, student log-in links, phrases that
+ *     must not come back, comparison tables, plan links
  * Exit code 1 on any failure.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { planPrices, premiumUnit, refund, usd, usdShort } from "../lib/pricing.ts";
+import siteConfig from "../site.config.ts";
+import emptyConfig from "../tests/fixtures/empty.config.ts";
+import sampleConfig from "../tests/fixtures/sample.config.ts";
 
 const ROOT = process.cwd();
 const PORT = Number(process.env.CHECK_PORT || 3999);
 const BASE = `http://127.0.0.1:${PORT}`;
 const SITE = "https://synthlinkglobal.com";
 const FIXTURE = process.env.SITE_CONFIG_FIXTURE || "";
+const CONFIG = { empty: emptyConfig, sample: sampleConfig }[FIXTURE] ?? siteConfig;
 const errors = [];
 const fail = (msg) => errors.push(msg);
 
@@ -89,6 +96,7 @@ const BANNED_ALLOW = [/Software Engineer/g];
 
 const REQUIRED_LD = {
   "/": ["Organization", "WebSite", "FAQPage"],
+  "/pricing": ["Organization", "BreadcrumbList", "Offer"],
   "/services": ["Organization", "BreadcrumbList", "Service"],
   "/faq": ["Organization", "BreadcrumbList", "FAQPage"],
   "/about": ["Organization", "BreadcrumbList", "AboutPage"],
@@ -97,6 +105,116 @@ const REQUIRED_LD = {
 };
 // Home pages in each language: no breadcrumb.
 const HOMES = new Set(["/", "/zh"]);
+
+// Phrases that must never come back (lower case). "No setup fee" / "无开户费" are the only allowed uses.
+const GONE = ["live progress", "progress link", "live link", "no login needed", "无需登录", "实时进度", "target companies", "目标公司员工", "目标公司的员工", "setup fee", "开户费"];
+const GONE_ALLOW = /no setup fee|无开户费/g;
+
+/** One <section id="…"> of a page. */
+function section(html, id) {
+  const start = html.indexOf(`<section id="${id}"`);
+  return start < 0 ? "" : html.slice(start, html.indexOf("</section>", start));
+}
+/** Visible text with no spaces, so that text split over several elements still matches. */
+const squash = (s) => s.replace(/\s+/g, "");
+
+async function issueB(pages) {
+  const zh = pages.get("/zh") || "";
+  const pricing = pages.get("/pricing") || "";
+  const main = (html) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+  const llms = (await get("/llms.txt")).body;
+  if (!llms.includes(`${SITE}/pricing`)) fail("llms.txt does not list /pricing");
+
+  // wording
+  for (const [p, html] of [...pages, ["/llms.txt", llms]]) {
+    const text = decode(html).toLowerCase().replace(GONE_ALLOW, "");
+    for (const g of GONE) if (text.includes(g)) fail(`${p}: contains "${g}"`);
+  }
+  const RULE = "Refund = what you paid − submissions already made × the price you paid per submission. No setup or service fee.";
+  for (const p of ["/pricing", "/services", "/faq", "/refund-policy"]) if (!visibleText(pages.get(p) || "").includes(RULE)) fail(`${p}: refund rule is missing or worded differently`);
+  if (!visibleText(zh).includes("退款 = 已付金额 − 已完成投递数 × 你的单价。无开户费、无手续费。")) fail("/zh: refund rule is missing");
+
+  // prices: every number comes from the config
+  const c = CONFIG.pricing;
+  const plans = planPrices(c);
+  const ex = refund(plans.group3.unit, c.minimum, Math.round(c.minimum * 0.4));
+  const parts = { "/pricing": main(pricing), "/zh#pricing": section(zh, "pricing") };
+  for (const [where, html] of Object.entries(parts)) {
+    if (!html) {
+      fail(`${where} is missing`);
+      continue;
+    }
+    const text = squash(visibleText(html));
+    for (const k of Object.values(plans)) {
+      const card = squash(visibleText((html.match(new RegExp(`<article data-plan="${k.key}"[\\s\\S]*?</article>`)) || [""])[0]));
+      for (const s of [usd(k.unit), usdShort(k.minimumTotal), `${c.minimum}+`]) if (!card.includes(s)) fail(`${where}: ${k.key} card should show ${s}`);
+    }
+    for (const n of [ex.paid, ex.used, ex.refund]) if (!text.includes(usd(n))) fail(`${where}: refund example should show ${usd(n)}`);
+    if (/¥|￥|RMB|CNY|人民币/i.test(text)) fail(`${where}: shows RMB`);
+
+    const at = html.indexOf("data-premium");
+    const bar = visibleText(html.slice(at, html.indexOf("data-refund", at)).replace(/^[^>]*>/, ""));
+    const premium = premiumUnit(c);
+    const onRequest = where === "/pricing" ? "Price on request" : "价格请咨询";
+    if (premium === null ? !bar.includes(onRequest) || bar.includes("$") : !bar.includes(usd(premium)) || bar.includes(onRequest)) fail(`${where}: Premium bar shows "${bar.trim()}"`);
+    if (/\$(?!\s*\d)/.test(visibleText(html))) fail(`${where}: "$" without a number`);
+
+    for (const plan of ["solo", "group-2", "group-3"]) if (!html.includes(`href="/contact?plan=${plan}#start"`)) fail(`${where}: no button for plan ${plan}`);
+  }
+  // with other prices in the config, none of the real ones may be left anywhere
+  if (FIXTURE === "sample") {
+    for (const [p, html] of [...pages, ["/llms.txt", llms]]) for (const s of ["$1.20", "$0.96", "$0.84", "$120", "$96", "$84", "$50.40", "20%", "30%", "8 折", "7 折"]) if (visibleText(html).includes(s)) fail(`${p}: "${s}" is typed in, not from the config`);
+  }
+  for (const p of ["/", "/faq", "/services"]) if (!visibleText(pages.get(p) || "").includes(`${usd(plans.solo.unit)} per submission, from ${c.minimum}`)) fail(`${p}: price summary is missing`);
+  const offer = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d["@type"] === "Offer");
+  if (offer?.price !== (plans.solo.unit / 100).toFixed(2) || offer?.priceCurrency !== "USD") fail(`/pricing: Offer JSON-LD price is ${offer?.price} ${offer?.priceCurrency}`);
+
+  // student log in
+  for (const [p, html] of pages) {
+    const n = CONFIG.studentLoginUrl ? html.split(`href="${CONFIG.studentLoginUrl}"`).length - 1 : 0;
+    const label = /Student log in|学员登录/.test(visibleText(html));
+    // header + phone menu + footer on every page; the hero (home) and the portal box add one more
+    const want = !CONFIG.studentLoginUrl ? 0 : ["/", "/zh", "/services", "/how-it-works"].includes(p) ? 4 : 3;
+    if (n !== want || label !== want > 0) fail(`${p}: ${n} student log-in links, want ${want}`);
+  }
+
+  // navigation
+  for (const [p, html] of pages) {
+    const href = p === "/zh" ? "/zh#pricing" : "/pricing";
+    if (!section2(html, "header").includes(`href="${href}"`) || !section2(html, "footer").includes(`href="${href}"`)) fail(`${p}: no link to ${href} in the header or footer`);
+  }
+
+  // WeCom link: every WeChat button opens it
+  if (CONFIG.wecomContactUrl) {
+    for (const [p, html] of pages) {
+      if (/href="[^"]*#wechat"/.test(html)) fail(`${p}: a WeChat button does not use the WeCom link`);
+      if (!html.includes(`href="${CONFIG.wecomContactUrl}"`)) fail(`${p}: no WeCom link`);
+    }
+  }
+
+  // comparison tables
+  for (const p of ["/", "/zh", "/pricing"]) {
+    const table = ((pages.get(p) || "").match(/<table data-compare[\s\S]*?<\/table>/) || [])[0];
+    if (!table) {
+      fail(`${p}: no comparison table`);
+      continue;
+    }
+    const rows = [...table.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => [...m[0].matchAll(/<t[hd][\s>][\s\S]*?<\/t[hd]>/g)].map((x) => x[0]));
+    if (rows.length !== 8 || rows.some((r) => r.length !== 4)) fail(`${p}: comparison table has rows of ${rows.map((r) => r.length).join(", ")} cells`);
+    const words = p === "/zh" ? ["是", "否"] : ["Yes", "No"];
+    const sizes = new Set();
+    for (const cell of rows.flat()) {
+      if (!visibleText(cell).trim()) fail(`${p}: comparison table has a cell with no text`);
+      const svg = cell.match(/<svg width="(\d+)"[^>]*class="([^"]*)"/);
+      if (!svg) continue;
+      sizes.add(svg[1]);
+      const want = svg[2].includes("text-error-red") ? words[1] : words[0];
+      if (!cell.includes(`<span class="sr-only">${want}</span>`)) fail(`${p}: tick or cross without screen-reader text "${want}"`);
+    }
+    if (sizes.size !== 1) fail(`${p}: ticks and crosses have ${sizes.size} different sizes`);
+  }
+}
+const section2 = (html, tag) => (html.match(new RegExp(`<${tag}[\\s>][\\s\\S]*?</${tag}>`)) || [""])[0];
 
 async function main() {
   await waitForServer();
@@ -116,7 +234,7 @@ async function main() {
     if (!robots.includes(`User-Agent: ${bot}`)) fail(`robots.txt has no group for ${bot}`);
   }
   if (!robots.includes(`Sitemap: ${SITE}/sitemap.xml`)) fail("robots.txt does not list the sitemap");
-  for (const p of ["/", "/zh", "/privacy", "/refund-policy"]) if (!routes.includes(p)) fail(`sitemap is missing ${p}`);
+  for (const p of ["/", "/zh", "/pricing", "/privacy", "/refund-policy"]) if (!routes.includes(p)) fail(`sitemap is missing ${p}`);
 
   // crawl
   const pages = new Map(); // path -> html
@@ -136,7 +254,7 @@ async function main() {
       const to = internalPath(m[1], p);
       if (!to) continue;
       linkRefs.push({ from: p, to });
-      const bare = to.split("#")[0] || p;
+      const bare = to.split(/[?#]/)[0] || p; // ?plan=… is the same page
       if (!pages.has(bare) && !queue.includes(bare)) queue.push(bare);
     }
     for (const m of r.body.matchAll(/<img\s[^>]*src="([^"]*)"/g)) {
@@ -229,6 +347,8 @@ async function main() {
     for (const g of GOOGLE) if (s.includes(g)) fail(`${path.relative(ROOT, f)} references ${g}`);
   }
 
+  await issueB(pages);
+
   // config fixtures
   const all = [...pages.values()].join("\n");
   if (FIXTURE === "empty") {
@@ -244,12 +364,12 @@ async function main() {
     const want = {
       "/": ["https://wa.me/85200000000?text=Hello%20from%20the%20sample%20config", "mailto:hello@example.com", "Last updated December 2026", "Students served", "Sample caption", "Sample Company Limited · 1 Sample Road, Sample City", "https://example.com/linkedin"],
       "/contact": ["sample-wechat-id", "9:00–18:00 (Sample time)", 'id="whatsapp"', 'id="wechat"', 'id="email"'],
-      "/faq": ["Within 2 sample days after your requirement sheet", "setup fee of US$1"],
-      "/services": ["setup fee of US$1"],
+      "/faq": ["Within 2 sample days after your requirement sheet", "$2.35 per submission, from 60"],
+      "/services": ["$2.35 per submission, from 60"],
       "/about": ["Sample City", "Partner terms"],
       "/agencies": ["within one sample day", "https://example.com/partner-terms"],
       "/privacy": ["We keep your details for 12 sample months.", "hello@example.com"],
-      "/refund-policy": ["setup fee of US$1", "within 7 sample days", "hello@example.com"],
+      "/refund-policy": ["You paid for 120 submissions at $2.35 ($282) and cancel after 30. Refund = $282 − 30 × $2.35 = $211.50.", "at least 60 submissions", "within 7 sample days", "hello@example.com"],
       "/zh": ["更新于 2026 年 12 月", "样例说明 · 2026 年 12 月", "扫码，或搜索微信号 sample-wechat-id", "+85200000000", "https://wa.me/85200000000"],
     };
     for (const [p, list] of Object.entries(want)) for (const s of list) if (!decode((pages.get(p) || "").replace(/<!-- -->/g, "")).includes(s)) fail(`sample config: ${p} should show "${s}"`);

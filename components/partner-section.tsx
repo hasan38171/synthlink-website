@@ -1,4 +1,4 @@
-import { config, hasWechat, whatsappUrl } from "@/lib/config";
+import { config, wechatUrl, whatsappUrl } from "@/lib/config";
 import { PartnerForm } from "./forms";
 import { Section } from "./ui";
 
@@ -13,7 +13,7 @@ export function PartnerSection() {
             Tell us about your agency. We reply on WhatsApp, WeChat or email{config.replyTime ? ` within ${config.replyTime}` : ""}.
           </p>
         </div>
-        <PartnerForm page="/agencies" contact={{ whatsapp: whatsappUrl(), wechatHref: hasWechat() ? "/contact#wechat" : "" }} />
+        <PartnerForm page="/agencies" contact={{ whatsapp: whatsappUrl(), wechatHref: wechatUrl() }} />
       </div>
     </Section>
   );

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { NavItem } from "@/lib/i18n";
+import { SmartLink } from "./ui";
 import { CloseIcon, MenuIcon, WeChatIcon, WhatsAppIcon } from "./icons";
 
 /** Phone menu (below 760 px): 44×44 button, aria-expanded, Esc closes. */
@@ -16,6 +17,8 @@ export function MobileMenu({
   wechatLabel,
   cta,
   ctaHref,
+  login,
+  loginHref,
 }: {
   openLabel: string;
   closeLabel: string;
@@ -26,6 +29,8 @@ export function MobileMenu({
   wechatLabel: string;
   cta: string;
   ctaHref: string;
+  login: string;
+  loginHref: string;
 }) {
   const [open, setOpen] = useState(false);
   const panelId = useId();
@@ -87,6 +92,15 @@ export function MobileMenu({
               {item.label}
             </Link>
           ))}
+          {loginHref ? (
+            <SmartLink
+              href={loginHref}
+              onClick={() => close()}
+              className="flex min-h-[48px] items-center border-b border-line-soft text-[17px] font-medium text-ink no-underline"
+            >
+              {login}
+            </SmartLink>
+          ) : null}
         </nav>
         {whatsapp || wechatHref ? (
           <div className="mt-4 flex gap-2.5">
@@ -97,10 +111,10 @@ export function MobileMenu({
               </a>
             ) : null}
             {wechatHref ? (
-              <Link href={wechatHref} onClick={() => close()} className={chip}>
+              <SmartLink href={wechatHref} onClick={() => close()} className={chip}>
                 <WeChatIcon size={18} />
                 {wechatLabel}
-              </Link>
+              </SmartLink>
             ) : null}
           </div>
         ) : null}

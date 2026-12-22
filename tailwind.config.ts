@@ -10,7 +10,9 @@ const config: Config = {
       screens: {
         // header: nav from 760px, chat chips from 1360px (tokens.json layout)
         desk: "760px",
+        cta: "960px", // header: green button (the bar above has the same link below this)
         lg2: "1024px",
+        name: "1100px", // header: "SynthLink" next to the mark
         wide: "1360px",
       },
       borderRadius: { ...radius },
@@ -26,6 +28,7 @@ const config: Config = {
           "system-ui",
           "sans-serif",
         ],
+        mono: ["var(--font-geist-mono)", "ui-monospace", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "monospace"],
         zh: ["PingFang SC", "Microsoft YaHei", "Noto Sans SC", "sans-serif"],
       },
       fontSize: {

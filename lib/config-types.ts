@@ -5,6 +5,19 @@ export type Counters = {
   studentsServed: number | null;
 };
 
+/** Prices in US dollars. Every number on the pricing parts is worked out from these. */
+export type PricingConfig = {
+  /** Price of one submission, e.g. 1.2 */
+  perSubmission: number;
+  /** Smallest order per student, e.g. 100 */
+  minimum: number;
+  /** % off for each student in a group of 2 / a group of 3 */
+  group2Discount: number;
+  group3Discount: number;
+  /** Premium price of one submission; "" shows "Price on request". */
+  premiumPerSubmission: number | string;
+};
+
 export type SiteConfig = {
   /** E.164, e.g. "+85212345678". Empty hides every WhatsApp button. */
   whatsappNumber: string;
@@ -13,6 +26,10 @@ export type SiteConfig = {
   wechatId: string;
   /** Path in /public, e.g. "/wechat-qr.png". */
   wechatQrImage: string;
+  /** WeCom "Contact me" link (https://work.weixin.qq.com/ca/…). When set, every WeChat button opens it. */
+  wecomContactUrl: string;
+  /** Student portal address. Empty hides every "Student log in" link. */
+  studentLoginUrl: string;
   email: string;
   legalName: string;
   registeredAddress: string;
@@ -25,8 +42,7 @@ export type SiteConfig = {
   replyTime: string;
   /** FAQ "How soon do submissions start?", e.g. "Within 2 working days" */
   startTimeline: string;
-  /** Display string, e.g. "US$100" */
-  setupFee: string;
+  pricing: PricingConfig;
   /** e.g. "7 working days" */
   refundTime: string;
   counters: Counters;

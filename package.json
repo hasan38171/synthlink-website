@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
+    "check:pricing": "node scripts/check-pricing.mjs",
     "check:site": "node scripts/check-site.mjs",
     "check:source": "node scripts/check-source.mjs",
     "check:layout": "node scripts/check-layout.mjs",

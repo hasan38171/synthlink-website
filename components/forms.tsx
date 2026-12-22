@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { IAM, MARKETS, MAX_RESUME_BYTES, REPLY, RESUME_EXT, STUDENTS_PER_MONTH } from "@/lib/lead-constants";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { IAM, isGroupPlan, MARKETS, MAX_RESUME_BYTES, PLAN_ZH, planFromSearch, PLANS, REPLY, RESUME_EXT, STUDENTS_PER_MONTH } from "@/lib/lead-constants";
 import { WeChatIcon, WhatsAppIcon } from "./icons";
-import { cx } from "./ui";
+import { SmartLink, cx } from "./ui";
 
 type Contact = { whatsapp: string; wechatHref: string };
 type State = { status: "idle" | "sending" } | { status: "sent"; name: string; channel: string } | { status: "failed" };
@@ -46,10 +46,10 @@ function ChatLinks({ contact }: { contact: Contact }) {
         </a>
       ) : null}
       {contact.wechatHref ? (
-        <Link href={contact.wechatHref} className={btn}>
+        <SmartLink href={contact.wechatHref} className={btn}>
           <WeChatIcon size={20} />
           WeChat
-        </Link>
+        </SmartLink>
       ) : null}
     </div>
   );
@@ -136,6 +136,45 @@ function useSubmit(validate?: (f: HTMLFormElement) => Record<string, string>) {
   return { state, errors, onSubmit, outcomeRef };
 }
 
+const noSubscribe = () => () => {};
+
+/**
+ * "Plan" choice, plus the group members' names for a group plan. The pricing buttons open
+ * /contact?plan=…, read here in the browser so that the page itself stays static.
+ * Labels are in both languages: the Chinese home sends its visitors to this form too.
+ */
+function PlanFields({ errors }: { errors: Record<string, string> }) {
+  const fromUrl = useSyncExternalStore(noSubscribe, () => planFromSearch(window.location.search), () => "");
+  const [chosen, setChosen] = useState<string | null>(null);
+  const plan = chosen ?? fromUrl;
+  return (
+    <>
+      <label className={field}>
+        <span>
+          Plan · <span lang="zh-Hans">方案</span>
+        </span>
+        <select name="plan" value={plan} onChange={(e) => setChosen(e.target.value)} className={input}>
+          <option value="">Not sure yet · 还没决定</option>
+          {PLANS.map((v) => (
+            <option key={v} value={v}>
+              {v} · {PLAN_ZH[v]}
+            </option>
+          ))}
+        </select>
+      </label>
+      {isGroupPlan(plan) ? (
+        <label className={field}>
+          <span>
+            Your group members&apos; names or WeChat IDs · <span lang="zh-Hans">队友姓名或微信号</span>
+          </span>
+          <input name="groupMembers" type="text" maxLength={300} aria-invalid={!!errors.groupMembers} className={input} />
+          {errors.groupMembers ? <span className={errorText}>{errors.groupMembers}</span> : null}
+        </label>
+      ) : null}
+    </>
+  );
+}
+
 /** "Get 5 free sample positions" (/contact#start). */
 export function LeadForm({ contact, page }: { contact: Contact; page: string }) {
   const { state, errors, onSubmit, outcomeRef } = useSubmit((f): Record<string, string> => {
@@ -179,6 +218,7 @@ export function LeadForm({ contact, page }: { contact: Contact; page: string }) 
           ))}
         </select>
       </label>
+      <PlanFields errors={errors} />
       <label className={field}>
         Target roles
         <input name="roles" type="text" maxLength={500} aria-invalid={!!errors.roles} className={input} />

@@ -7,11 +7,13 @@ The approved design is in `synthlink-design-reference/` (reference only; it is n
 
 | What | Where |
 | --- | --- |
-| WhatsApp, WeChat, email, legal name, address, reply hours, setup fee, counters, social links… | `site.config.ts` |
+| WhatsApp, WeChat, email, legal name, address, reply hours, prices, student portal address, counters, social links… | `site.config.ts` |
 | Result cards, recent results log, company lists, logos, student messages, videos | `content/results.ts` |
 | Blog posts (MDX) | `content/blog/` — see `content/blog/README.md` |
 | FAQ questions and answers | `content/faq.ts` |
 | Services (names, how each is counted) | `content/services.ts` |
+| Pricing cards and the refund rule (numbers come from `pricing` in `site.config.ts`) | `content/pricing.ts` |
+| Comparison table (home, `/zh`, `/pricing`) | `content/compare.ts` |
 | Privacy policy and refund policy dates | `content/legal.ts` (the text is in `app/(en)/privacy` and `app/(en)/refund-policy`) |
 | Chinese home page (`/zh`) | `app/(zh)/zh/page.tsx`; Chinese header and footer labels in `lib/i18n.ts` |
 
@@ -25,7 +27,7 @@ Put the WeChat QR image in `public/` (e.g. `public/wechat-qr.png`) and set `wech
 
 All colours, radii and sizes come from `design/tokens.ts` (copied from `brand/tokens.json`), which Tailwind uses as its
 whole palette. CI fails if a colour value appears anywhere else. Fonts are self-hosted with `next/font`
-(Inter for headings, Geist for body); Chinese text uses system fonts only. No Google services are used at runtime.
+(Inter for headings, Geist for body, Geist Mono for small labels); Chinese text uses system fonts only. No Google services are used at runtime.
 
 ## Develop
 
@@ -39,6 +41,7 @@ npm run dev        # http://localhost:3000
 ```bash
 npm run lint && npm run typecheck && npm run check:source
 npm run build
+npm run check:pricing  # price maths from config
 npm run check:site     # links + anchors, placeholders, JSON-LD, SEO basics, no-Google, banned words
 npm run check:layout   # no sideways scroll 360–1440 px, header fits, phone menu (needs Playwright Chromium)
 npm run check:api      # lead/partner form endpoint against a local mock email service

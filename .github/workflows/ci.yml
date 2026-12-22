@@ -40,6 +40,9 @@ jobs:
       - name: Colour values only in the theme
         if: matrix.config == 'site'
         run: npm run check:source
+      - name: Price maths
+        if: matrix.config == 'site'
+        run: npm run check:pricing
       - name: Build
         run: npm run build
       - name: Links, anchors, placeholders, JSON-LD, no-Google, config

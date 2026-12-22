@@ -27,6 +27,8 @@ export const config: SiteConfig = {
   whatsappNumber: trim(raw.whatsappNumber),
   wechatId: trim(raw.wechatId),
   wechatQrImage: trim(raw.wechatQrImage),
+  wecomContactUrl: trim(raw.wecomContactUrl),
+  studentLoginUrl: trim(raw.studentLoginUrl),
   email: trim(raw.email),
 };
 
@@ -41,7 +43,10 @@ export function whatsappUrl(message = config.whatsappMessage): string {
 }
 
 export const hasWhatsapp = () => whatsappUrl() !== "";
-export const hasWechat = () => config.wechatId !== "" || config.wechatQrImage !== "";
+export const hasWechat = () => config.wechatId !== "" || config.wechatQrImage !== "" || config.wecomContactUrl !== "";
+
+/** Where a WeChat button goes: the WeCom link when set, else `card` (the ID / QR on this site); "" hides the button. */
+export const wechatUrl = (card = "/contact#wechat") => config.wecomContactUrl || (hasWechat() ? card : "");
 export const hasEmail = () => config.email !== "";
 
 /** Joins the non-empty parts. */

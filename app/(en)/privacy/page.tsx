@@ -22,7 +22,7 @@ export default function PrivacyPage() {
         <ul>
           <li>
             <strong>&quot;Get 5 free sample positions&quot; form:</strong> your name; your WhatsApp number, WeChat ID or email; whether you
-            are a student, parent or agency; your market; your target roles; your résumé file; and the app you want us to reply on.
+            are a student, parent or agency; your market; the plan you choose and, for a group, your group members&apos; names or WeChat IDs; your target roles; your résumé file; and the app you want us to reply on.
           </li>
           <li>
             <strong>&quot;Become a partner&quot; form:</strong> your agency name, your name, your WhatsApp number, WeChat ID or email, how

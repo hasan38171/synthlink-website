@@ -1,4 +1,5 @@
 import localFont from "next/font/local";
+import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 
 /** Inter (headings, 600–800), self-hosted. Chinese text uses system fonts only. */
@@ -15,4 +16,7 @@ export const inter = localFont({
 /** Geist (body, 400–700), self-hosted from the `geist` package. */
 export const geist = GeistSans;
 
-export const fontVars = `${inter.variable} ${geist.variable}`;
+/** Geist Mono (small labels only), self-hosted from the `geist` package. */
+export const geistMono = GeistMono;
+
+export const fontVars = `${inter.variable} ${geist.variable} ${geistMono.variable}`;

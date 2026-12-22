@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { checkResume, guessChannel, leadSchema, MIN_FILL_MS, partnerSchema, type Lead, type Partner } from "@/lib/lead";
+import { checkResume, guessChannel, isGroupPlan, leadSchema, MIN_FILL_MS, partnerSchema, type Lead, type Partner } from "@/lib/lead";
 
 /**
  * POST /api/lead — "Get 5 free sample positions" and "Become a partner".
@@ -30,6 +30,8 @@ function emailFor(data: Lead | Partner, now: Date) {
         `WhatsApp number, WeChat ID or email: ${data.contact}`,
         `I am a: ${data.iam}`,
         `Market: ${data.market}`,
+        `Plan: ${data.plan || "Not sure yet"}`,
+        ...(isGroupPlan(data.plan) ? [`Group members: ${data.groupMembers || "—"}`] : []),
         `Target roles: ${data.roles || "—"}`,
         `Reply to me on: ${data.reply}`,
         `Consent: agreed to the privacy policy and to be contacted`,

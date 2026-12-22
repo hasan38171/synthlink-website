@@ -1,4 +1,4 @@
-/** The six services on /services (also the Service JSON-LD). No prices. */
+/** The six services on /services (also the Service JSON-LD). Prices: site.config.ts. */
 export type ServiceItem = {
   id: string;
   name: string;
@@ -18,10 +18,10 @@ export const services: ServiceItem[] = [
       "Positions matched to your requirement sheet",
       "Core checks on every job",
       "Submitted on the employer's own website",
-      "A screenshot of every submission and a live link",
+      "A screenshot of every submission and a student portal",
     ],
     summary:
-      "Positions matched to the student's requirement sheet and submitted on the employer's own website, with a screenshot of every submission and a live progress link.",
+      "Positions matched to the student's requirement sheet and submitted on the employer's own website, with a screenshot of every submission and a student portal.",
   },
   {
     id: "submission-premium",
@@ -42,13 +42,13 @@ export const services: ServiceItem[] = [
     name: "Internal referral",
     counted: "Per agreed referral",
     points: [
-      "Employees at your target companies, found for the exact role",
+      "Employees at the company, contacted for the exact role you applied for",
       "A personal message about that role",
       "We keep going until one agrees",
       "Never charged for messages sent",
     ],
     summary:
-      "Employees at the student's target companies are contacted with a personal message about the exact role until one agrees to refer the student.",
+      "Employees at the company are contacted with a personal message about the exact role the student applied for, until one agrees to refer the student.",
   },
   {
     id: "ats",
@@ -74,7 +74,7 @@ export const services: ServiceItem[] = [
     id: "package",
     name: "Submission + referral package",
     counted: "Quoted together",
-    points: ["Submissions and referrals for the same target list", "One progress link for both", "Each part counted as above"],
-    summary: "Submissions and referrals for the same target list, with one progress link for both.",
+    points: ["Submissions and referrals for the same target list", "One student portal for both", "Each part counted as above"],
+    summary: "Submissions and referrals for the same target list, with one student portal for both.",
   },
 ];

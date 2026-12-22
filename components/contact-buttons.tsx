@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { hasWechat, whatsappUrl } from "@/lib/config";
+import { wechatUrl, whatsappUrl } from "@/lib/config";
+import type { Locale } from "@/lib/i18n";
 import { ButtonLink } from "./ui";
 import { WeChatIcon, WhatsAppIcon } from "./icons";
 
@@ -17,11 +18,12 @@ export function WhatsAppButton({ variant = "primary", size = "lg", className, la
   );
 }
 
-/** "Add us on WeChat" — links to the WeChat ID / QR card; nothing when neither is set. */
+/** "Add us on WeChat" — opens the WeCom link, else the WeChat ID / QR card; nothing when none is set. */
 export function WeChatButton({ variant = "outline", size = "lg", className, label = "Add us on WeChat", icon = false, href = "/contact#wechat" }: Btn & { href?: string }) {
-  if (!hasWechat()) return null;
+  const url = wechatUrl(href);
+  if (!url) return null;
   return (
-    <ButtonLink href={href} variant={variant} size={size} className={className}>
+    <ButtonLink href={url} variant={variant} size={size} className={className}>
       {icon ? <WeChatIcon size={20} tone={variant === "primary" ? "white" : "brand"} /> : null}
       {label}
     </ButtonLink>
@@ -36,16 +38,26 @@ export function ChatButtons({
   primary = "primary",
   secondary = "outline",
   fallback,
+  locale = "en",
+  size,
 }: {
   primary?: Btn["variant"];
   secondary?: Btn["variant"];
   fallback: ReactNode;
+  locale?: Locale;
+  size?: Btn["size"];
 }) {
-  if (!whatsappUrl() && !hasWechat()) return <>{fallback}</>;
+  const zh = locale === "zh";
+  if (!whatsappUrl() && !wechatUrl()) return <>{fallback}</>;
   return (
     <>
-      <WhatsAppButton variant={primary} />
-      <WeChatButton variant={whatsappUrl() ? secondary : primary} />
+      <WhatsAppButton variant={primary} size={size} label={zh ? "WhatsApp 咨询" : undefined} />
+      <WeChatButton
+        variant={whatsappUrl() ? secondary : primary}
+        size={size}
+        label={zh ? "添加微信" : undefined}
+        href={zh ? "/zh#start" : undefined}
+      />
     </>
   );
 }
