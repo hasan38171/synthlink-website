@@ -2,15 +2,17 @@ import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
-import { ArrowLink, ButtonLink, Container, Section, SectionHead, PictureSlot, StepNumber, cx } from "@/components/ui";
+import { ArrowLink, ButtonLink, Container, Section, SectionHead, PictureSlot, StepNumber } from "@/components/ui";
 import { CheckIcon, CrossIcon, DocIcon, PeopleIcon, SendIcon, WhatsAppIcon } from "@/components/icons";
 import { CountersRow, LogoStrip, ResultCard } from "@/components/results";
-import { CompareTable } from "@/components/compare-table";
+import { CompareTable, compareTitle } from "@/components/compare-table";
+import { HoursCalculator } from "@/components/hours-calculator";
+import { LevelCards } from "@/components/level-cards";
+import { LoginHint } from "@/components/login-hint";
 import { FlowChips } from "@/components/flow-chips";
 import { WeChatButton } from "@/components/contact-buttons";
 import { StepCard } from "@/components/step-card";
 import { FaqList } from "@/components/faq-list";
-import { priceSummary } from "@/content/pricing";
 import { cases } from "@/content/results";
 import { homeFaq } from "@/content/faq";
 import { config, hasWechat, joinParts, whatsappUrl, SITE_URL } from "@/lib/config";
@@ -31,7 +33,7 @@ const steps: Step[] = [
   { title: "We write your requirement sheet", text: "Every requirement becomes a rule we check." },
   {
     title: "We find and check",
-    text: "Each position is read in full and checked against your rules.",
+    text: "Each position is checked against your rules; Precision and Premium read every description in full.",
     flow: { items: ["Search", "Read the full description", "Fits you"] },
   },
   {
@@ -39,18 +41,7 @@ const steps: Step[] = [
     text: "A screenshot for each submission; referrals only from real replies.",
     flow: { items: ["New position", "Team applies on employer's site", "Screenshot saved"] },
   },
-  { title: "You stay updated", text: "Your student portal, interview emails passed on the same day, daily lists." },
-];
-
-const packages = [
-  { name: "Standard", text: "Positions matched to your sheet, core checks, a screenshot for each, student portal." },
-  {
-    name: "Premium",
-    featured: true,
-    text: "Standard plus open-to-international checks, direct employers, one role per company, posted in the last 24–48 hours.",
-  },
-  { name: "Internal referral", text: "A personal message to employees about the role you applied for, counted only when agreed." },
-  { name: "ATS résumé + cover letter", text: "Tailored to each job in your own layout, with a letter written per role." },
+  { title: "You stay updated", text: "A live progress link in every level. Same-day interview emails in Precision and Premium." },
 ];
 
 export default function HomePage() {
@@ -150,18 +141,21 @@ export default function HomePage() {
                 title: "Résumé submission",
                 text: "Positions matched to your requirements and submitted on the employer's own site, with a screenshot of every submission.",
                 counted: "Counted per submission",
+                href: "/services#services",
               },
               {
                 icon: <PeopleIcon />,
                 title: "Internal referral",
                 text: "We reach employees at the company with a personal message about the exact role you applied for, until one agrees to refer you.",
                 counted: "Charged only when an employee agrees",
+                href: "/services#referral",
               },
               {
                 icon: <DocIcon />,
                 title: "ATS résumé and cover letter",
                 text: "A résumé tailored to each job description in your own layout, and a cover letter written for each role.",
                 counted: "Counted per résumé or letter",
+                href: "/services#documents",
               },
             ].map((s) => (
               <article key={s.title} className="flex flex-col gap-3.5 rounded-card border border-line bg-white p-7">
@@ -169,7 +163,7 @@ export default function HomePage() {
                 <h3 className="text-[22px] font-bold tracking-[-0.02em]">{s.title}</h3>
                 <p className="text-[17px] leading-[1.6] text-text-2">{s.text}</p>
                 <span className="self-start rounded-pill border border-line bg-off-white px-3 py-1.5 text-sm text-stone">{s.counted}</span>
-                <ArrowLink href="/services#services" className="mt-auto">
+                <ArrowLink href={s.href} className="mt-auto">
                   Learn more<span className="sr-only"> about {s.title.toLowerCase()}</span> →
                 </ArrowLink>
               </article>
@@ -247,14 +241,15 @@ export default function HomePage() {
           <SectionHead title="Proof you can check" sub="What you see while we work, without asking for a report." />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
             {[
-              ["Student portal screenshot", "Your student portal", "Every position, its screenshot and status, after you log in with the details from your manager."],
+              ["Progress link screenshot", "A live progress link", "Every position, its status and the submission screenshot. Opens without a log in."],
               ["Submission screenshot", "A screenshot at submission", "Taken the moment we submit and kept on the job's row, so every application can be checked."],
-              ["Interview email alert", "Interview emails, same day", "Invitations and online assessments reach you with a short summary, so no deadline slips."],
+              ["Interview email alert", "Interview emails, same day", "In Precision and Premium, invitations and online assessments reach you with a short summary, so no deadline slips."],
             ].map(([slot, title, text]) => (
               <article key={title} className="flex flex-col gap-3 rounded-card border border-line bg-white p-[22px]">
                 <PictureSlot label={slot} className="aspect-[16/10] w-full rounded-[14px]" />
                 <h3 className="text-xl font-bold">{title}</h3>
                 <p className="text-base leading-[1.55] text-text-2">{text}</p>
+                {slot.startsWith("Progress") ? <LoginHint /> : null}
               </article>
             ))}
           </div>
@@ -278,9 +273,9 @@ export default function HomePage() {
       </Section>
 
       {/* Compare */}
-      <Section className="py-12">
+      <Section id="compare" className="py-12">
         <Container className="flex flex-col gap-8">
-          <SectionHead title="How we compare" />
+          <SectionHead title={compareTitle.en} />
           <CompareTable />
         </Container>
       </Section>
@@ -288,30 +283,11 @@ export default function HomePage() {
       {/* Packages */}
       <Section id="packages" className="py-14">
         <Container className="flex flex-col gap-8">
-          <SectionHead title="Pick what you need" sub={`${priceSummary.en}.`} subClass="max-w-[760px]" />
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
-            {packages.map((p) => (
-              <article
-                key={p.name}
-                className={cx("flex flex-col gap-3 rounded-card bg-white p-[26px]", p.featured ? "border-2 border-green" : "border border-line")}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-[22px] font-bold">{p.name}</h3>
-                  {p.featured ? (
-                    <span className="rounded-pill bg-mint px-2.5 py-[5px] text-[13px] font-bold text-green-hover">Most chosen</span>
-                  ) : null}
-                </div>
-                <p className="text-base leading-[1.55] text-text-2">{p.text}</p>
-                <ButtonLink href="/contact#start" variant={p.featured ? "primary" : "outline"} size="block" className="mt-auto">
-                  Get a quote<span className="sr-only"> for {p.name}</span>
-                </ButtonLink>
-              </article>
-            ))}
-          </div>
-          <div className="flex flex-wrap justify-center gap-x-8">
-            <ArrowLink href="/pricing">See pricing →</ArrowLink>
-            <ArrowLink href="/services#packages">Compare packages →</ArrowLink>
-          </div>
+          <SectionHead title="Pick your level" sub="Three levels of résumé submission. Referrals, résumés and cover letters can be added to any of them." />
+          <LevelCards />
+          <ArrowLink href="/pricing" className="self-center">
+            See pricing →
+          </ArrowLink>
         </Container>
       </Section>
 
@@ -322,14 +298,21 @@ export default function HomePage() {
             <p className="text-[13px] font-bold tracking-[0.08em] text-light-green">FOR STUDY-ABROAD AND CAREER AGENCIES</p>
             <h2 className="text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.03em]">Job-search operations, done for agencies</h2>
             <p className="text-lg leading-[1.6] text-footer-text">
-              You bring the student and their requirements; we run matching, submission, referral and a student portal for each student,
-              with no SynthLink name on it.
+              You bring the student and their requirements; we run matching, submission, referral and live progress, with no SynthLink
+              branding on your students&apos; pages.
             </p>
           </div>
           <ButtonLink href="/agencies" variant="light" className="shrink-0">
             Become a partner
           </ButtonLink>
         </Container>
+      </Section>
+
+      {/* Hours calculator */}
+      <Section className="py-12">
+        <div className="mx-auto flex max-w-[1000px] flex-wrap items-center gap-8 rounded-band border border-line p-[clamp(24px,4vw,40px)]">
+          <HoursCalculator />
+        </div>
       </Section>
 
       {/* FAQ */}

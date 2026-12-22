@@ -11,7 +11,8 @@ const siteConfig: SiteConfig = {
   whatsappMessage: "Hi SynthLink, I'd like my 5 free sample positions.",
   wechatId: "",
   wechatQrImage: "", // put the file in /public and write its path, e.g. "/wechat-qr.png"
-  wecomContactUrl: "", // WeCom "Contact me" link, https://work.weixin.qq.com/ca/… — when set, every WeChat button opens it
+  // WeCom "Contact me" link: every WeChat button opens it, and "Chat with us" shows its QR code
+  wecomContactUrl: "https://work.weixin.qq.com/u/vc0387748b8db8d1d7?v=5.0.13.86656&bb=2c0e7aadf1",
   studentLoginUrl: "https://student.synthlinkglobal.com/login", // empty hides every "Student log in" link
   email: "",
 
@@ -24,13 +25,56 @@ const siteConfig: SiteConfig = {
   replyTime: "", // partner form, e.g. "one working day"
   startTimeline: "", // e.g. "Within 2 working days"
 
-  // US dollars. Change a number here and every price on the site follows.
+  // The three levels. Prices in US dollars; "" shows "Price on request". Every price on the site follows.
+  levels: [
+    {
+      id: "standard",
+      name: { en: "Standard", zh: "标准" },
+      line: {
+        en: "Matched by title: title, location, job type and experience level.",
+        zh: "按职位名、地点、岗位类型与经验级别匹配投递。",
+      },
+      priceUsdPerSubmission: 1.2,
+      priceUsdPerSubmissionHk: "",
+      groupDiscount: true,
+    },
+    {
+      id: "precision",
+      name: { en: "Precision", zh: "精准" },
+      line: {
+        en: "Every job description read in full; duties matched to your résumé and LinkedIn.",
+        zh: "逐条阅读 JD，职责与简历及 LinkedIn 匹配。",
+      },
+      priceUsdPerSubmission: "",
+      priceUsdPerSubmissionHk: "",
+      groupDiscount: false,
+    },
+    {
+      id: "premium",
+      name: { en: "Premium", zh: "国际生专享" },
+      line: {
+        en: "For international students: everything in Precision, on fresh roles from employers that sponsor visas.",
+        zh: "包含精准版全部内容：新发布、直接雇主、支持签证的岗位。",
+      },
+      priceUsdPerSubmission: "",
+      priceUsdPerSubmissionHk: "",
+      groupDiscount: false,
+    },
+  ],
   pricing: {
-    perSubmission: 1.2,
-    minimum: 100, // submissions per student
+    packs: { us: [100, 200, 300], hk: [50, 100, 150] }, // submissions; the smallest is the smallest order
     group2Discount: 20, // % off for each student in a group of 2
     group3Discount: 30, // % off for each student in a group of 3
-    premiumPerSubmission: "", // e.g. 2.5 — empty shows "Price on request"
+    extras: {
+      referral: "", // one agreed referral
+      freshCombo: [
+        { submissions: 100, referrals: 10, priceUsd: "" },
+        { submissions: 200, referrals: 15, priceUsd: "" },
+        { submissions: 300, referrals: 20, priceUsd: "" },
+      ],
+      atsResume: "", // one tailored résumé
+      coverLetter: "", // one cover letter
+    },
   },
   refundTime: "", // e.g. "7 working days"
 

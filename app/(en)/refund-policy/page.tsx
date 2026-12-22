@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/legal-page";
 import { refundPolicyDate } from "@/content/legal";
 import { refundRule } from "@/content/pricing";
 import { config } from "@/lib/config";
-import { planPrices, refund, usd, usdShort } from "@/lib/pricing";
+import { levelUnit, minimumOrder, refund, usd, usdShort } from "@/lib/pricing";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -14,8 +14,12 @@ export const metadata = pageMetadata({
 });
 
 export default function RefundPolicyPage() {
-  const { minimum, group2Discount, group3Discount } = config.pricing;
-  const ex = refund(planPrices(config.pricing).solo.unit, minimum * 2, Math.round(minimum / 2));
+  const { group2Discount, group3Discount } = config.pricing;
+  const minimum = minimumOrder(config.pricing, "us");
+  // worked example with the first level that has a price
+  const unit = config.levels.map((l) => levelUnit(l, "us")).find((u) => u !== null) ?? null;
+  const ex = unit === null ? null : refund(unit, minimum * 2, Math.round(minimum / 2));
+  const groupLevels = config.levels.filter((l) => l.groupDiscount).map((l) => l.name.en).join(" and ");
   return (
     <PageShell jsonLd={[breadcrumbLd([{ name: "Refund policy", path: "/refund-policy" }])]}>
       <LegalPage eyebrow="Legal" title="Refund policy" date={refundPolicyDate}>
@@ -44,14 +48,18 @@ export default function RefundPolicyPage() {
           ) : null}
           . Refunds go back to the card, WeChat Pay or Alipay account you paid with{config.refundTime ? `, within ${config.refundTime}` : ""}.
         </p>
+        {ex ? (
+          <>
         <h2>Example</h2>
         <p>
           You paid for {ex.bought} submissions at {usd(ex.unit)} ({usdShort(ex.paid)}) and cancel after {ex.made}. Refund = {usdShort(ex.paid)} −{" "}
           {ex.made} × {usd(ex.unit)} = {usdShort(ex.refund)}.
         </p>
+          </>
+        ) : null}
         <h2>Group buy</h2>
         <p>
-          Groups of 2 save {group2Discount}% and groups of 3 save {group3Discount}%. Each member buys at least {minimum} submissions, and all
+          {groupLevels}: groups of 2 save {group2Discount}% and groups of 3 save {group3Discount}%. Each member buys at least {minimum} submissions, and all
           members pay within the same 7 days. The discount stays for everyone if a member later stops. Refunds use the price you paid.
         </p>
       </LegalPage>

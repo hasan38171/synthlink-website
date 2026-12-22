@@ -1,64 +1,42 @@
-import { priceCards, refundRule } from "@/content/pricing";
-import { config } from "@/lib/config";
+import Link from "next/link";
+import { packsLine, refundLine } from "@/content/pricing";
+import type { Market } from "@/lib/config-types";
 import type { Locale } from "@/lib/i18n";
-import { planHref } from "@/lib/lead-constants";
-import { premiumUnit, usd } from "@/lib/pricing";
-import { ChatButtons } from "./contact-buttons";
-import { PriceCard } from "./price-card";
-import { QuoteCard } from "./quote-card";
-import { RefundExample } from "./refund-example";
-import { ButtonLink, Container } from "./ui";
+import { ExtraCards, FriendsStrip, LevelCards } from "./level-cards";
+import { MarketSwitch } from "./market-switch";
+import { Container } from "./ui";
 
-/** Premium checks bar: the price when it is set, else "Price on request" with the chat buttons. */
-function PremiumBar({ locale }: { locale: Locale }) {
-  const zh = locale === "zh";
-  const unit = premiumUnit(config.pricing);
-  return (
-    <div data-premium className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-card border border-dashed border-mint-line bg-mint-soft px-[clamp(18px,2.6vw,28px)] py-4 text-base">
-      <p className="flex-[1_1_320px] leading-normal text-text-2">
-        <strong className="text-green-hover">{zh ? "高级核对" : "Premium checks"}</strong>
-        {zh
-          ? " · 接受国际学生 · 仅直招雇主 · 每家公司一个岗位 · 新发布岗位"
-          : " · open to international students · direct employers only · one role per company · fresh postings"}
-      </p>
-      {unit !== null ? (
-        <p>
-          <strong>{usd(unit)}</strong> {zh ? "/ 每次投递" : "per submission"}
-        </p>
-      ) : (
-        <div className="flex flex-wrap items-center gap-3">
-          <strong>{zh ? "价格请咨询" : "Price on request"}</strong>
-          <ChatButtons
-            locale={locale}
-            size="md"
-            primary="outline"
-            fallback={
-              <ButtonLink href={planHref("premium")} variant="outline" size="md">
-                {zh ? "获取报价" : "Ask for the price"}
-              </ButtonLink>
-            }
-          />
-        </div>
-      )}
-    </div>
-  );
-}
+const text = {
+  en: { label: "Market", us: "United States", hk: "Hong Kong", separate: "Hong Kong is priced separately from the US.", refund: "Refund policy →", extras: "Referrals and add-ons" },
+  zh: { label: "市场", us: "美国", hk: "香港", separate: "香港套餐单独定价。", refund: "退款政策 →", extras: "内推与附加服务" },
+} satisfies Record<Locale, unknown>;
 
-/** Price cards, Premium bar, refund example and quote card: /pricing and /zh#pricing. */
+/** /pricing and /zh#pricing: market switch, level cards, friends strip, refund line, extras. */
 export function PricingBlock({ locale = "en" }: { locale?: Locale }) {
+  const t = text[locale];
+  const panel = (market: Market) => ({
+    market,
+    name: t[market],
+    content: (
+      <div className="flex flex-col gap-5">
+        <p className="text-center text-base text-stone">
+          {packsLine(locale, market)} {t.separate}
+        </p>
+        <LevelCards locale={locale} market={market} />
+        <FriendsStrip locale={locale} market={market} />
+      </div>
+    ),
+  });
   return (
-    <Container className="flex flex-col gap-5">
-      <div className="grid gap-5 lg2:grid-cols-3">
-        {priceCards(locale).map((c) => (
-          <PriceCard key={c.key} card={c} />
-        ))}
+    <Container className="flex flex-col gap-8">
+      <MarketSwitch label={t.label} panels={[panel("us"), panel("hk")]} />
+      <p className="text-center text-lg">
+        {refundLine[locale]} <Link href="/refund-policy">{t.refund}</Link>
+      </p>
+      <div className="flex flex-col gap-5">
+        <h3 className="text-center text-2xl font-bold tracking-[-0.02em]">{t.extras}</h3>
+        <ExtraCards locale={locale} />
       </div>
-      <PremiumBar locale={locale} />
-      <div className="grid gap-5 lg2:grid-cols-2">
-        <RefundExample locale={locale} />
-        <QuoteCard locale={locale} />
-      </div>
-      <p className="mx-auto max-w-[860px] text-center text-[15px] leading-normal text-stone">{refundRule[locale]}</p>
     </Container>
   );
 }

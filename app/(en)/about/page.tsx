@@ -10,7 +10,7 @@ const description =
 export const metadata = pageMetadata({ path: "/about", title: "About SynthLink · Our team and standards", description });
 
 const teams = [
-  ["Search and checks", "Finds positions and reads each one against the student's requirement sheet."],
+  ["Search and checks", "Finds positions and checks each one against the student's requirement sheet."],
   ["Submissions", "Finishes each application on the employer's site and saves the screenshot."],
   ["Referrals", "Writes to employees about the exact role and records who agreed."],
   ["Operations", "Follows each student's package and answers your questions on WhatsApp or WeChat."],
@@ -51,7 +51,7 @@ export default function AboutPage() {
             </h1>
             <p className="text-[clamp(17px,2vw,19px)] leading-[1.65] text-text-2">
               SynthLink is a job application and internal referral service for international students, most of them Chinese students
-              studying in the United States, and for graduates looking for work in Hong Kong. We read every job, follow every rule the
+              studying in the United States, and for graduates looking for work in Hong Kong. We check every job, follow every rule the
               student gives us, and keep a record of everything we submit.
             </p>
           </div>

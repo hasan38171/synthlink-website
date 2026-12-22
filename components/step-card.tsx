@@ -11,7 +11,7 @@ const text = {
       label: "Find",
       title: "Positions that fit you, checked by a person",
       chips: ["Your résumé", "Your requirements", "US / HK"],
-      bar: "Full job description read · years, visa, company checked",
+      bar: "Precision and Premium: full job description read · years, visa, company checked",
       fits: "Fits",
     },
     apply: {
@@ -36,7 +36,7 @@ const text = {
       label: "找岗位",
       title: "适合你的岗位，由专人核对",
       chips: ["你的简历", "你的要求", "美国 / 香港"],
-      bar: "完整阅读职位描述 · 核对年限、签证、公司",
+      bar: "精准与国际生专享：完整阅读职位描述 · 核对年限、签证、公司",
       fits: "符合",
     },
     apply: {

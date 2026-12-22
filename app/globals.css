@@ -95,3 +95,6 @@
     font-family: var(--font-inter), "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   }
 }
+
+/* "Chat with us" pop-up: the page behind it does not scroll */
+html:has(dialog[open]) { overflow: hidden; }

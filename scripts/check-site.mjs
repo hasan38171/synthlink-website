@@ -9,14 +9,14 @@
  *   - no Google: built HTML/JS/CSS never references Google runtime services
  *   - banned words in visible copy (Part 5)
  *   - config fixture: SITE_CONFIG_FIXTURE=empty|sample asserts what must (not) render
- *   - Issue B: prices follow the config, Premium fallback, student log-in links, phrases that
- *     must not come back, comparison tables, plan links
+ *   - levels and prices follow the config, "Price on request", student log-in links, phrases that
+ *     must not come back, comparison tables, plan links, "Chat with us" pop-up
  * Exit code 1 on any failure.
  */
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { planPrices, premiumUnit, refund, usd, usdShort } from "../lib/pricing.ts";
+import { discounted, levelUnit, minimumOrder, toCents, usd, usdShort } from "../lib/pricing.ts";
 import siteConfig from "../site.config.ts";
 import emptyConfig from "../tests/fixtures/empty.config.ts";
 import sampleConfig from "../tests/fixtures/sample.config.ts";
@@ -96,7 +96,7 @@ const BANNED_ALLOW = [/Software Engineer/g];
 
 const REQUIRED_LD = {
   "/": ["Organization", "WebSite", "FAQPage"],
-  "/pricing": ["Organization", "BreadcrumbList", "Offer"],
+  "/pricing": ["Organization", "BreadcrumbList"],
   "/services": ["Organization", "BreadcrumbList", "Service"],
   "/faq": ["Organization", "BreadcrumbList", "FAQPage"],
   "/about": ["Organization", "BreadcrumbList", "AboutPage"],
@@ -107,7 +107,7 @@ const REQUIRED_LD = {
 const HOMES = new Set(["/", "/zh"]);
 
 // Phrases that must never come back (lower case). "No setup fee" / "无开户费" are the only allowed uses.
-const GONE = ["live progress", "progress link", "live link", "no login needed", "无需登录", "实时进度", "target companies", "目标公司员工", "目标公司的员工", "setup fee", "开户费"];
+const GONE = ["core checks", "nine checks", "direct employers only, one role per company", "open to international students, checked before we apply", "核心核对", "九项", "target companies", "目标公司员工", "目标公司的员工", "setup fee", "开户费"];
 const GONE_ALLOW = /no setup fee|无开户费/g;
 
 /** One <section id="…"> of a page. */
@@ -115,10 +115,8 @@ function section(html, id) {
   const start = html.indexOf(`<section id="${id}"`);
   return start < 0 ? "" : html.slice(start, html.indexOf("</section>", start));
 }
-/** Visible text with no spaces, so that text split over several elements still matches. */
-const squash = (s) => s.replace(/\s+/g, "");
 
-async function issueB(pages) {
+async function levelsAndPrices(pages) {
   const zh = pages.get("/zh") || "";
   const pricing = pages.get("/pricing") || "";
   const main = (html) => html.slice(html.indexOf("<main"), html.indexOf("</main>"));
@@ -131,50 +129,81 @@ async function issueB(pages) {
     for (const g of GONE) if (text.includes(g)) fail(`${p}: contains "${g}"`);
   }
   const RULE = "Refund = what you paid − submissions already made × the price you paid per submission. No setup or service fee.";
-  for (const p of ["/pricing", "/services", "/faq", "/refund-policy"]) if (!visibleText(pages.get(p) || "").includes(RULE)) fail(`${p}: refund rule is missing or worded differently`);
+  for (const p of ["/faq", "/refund-policy"]) if (!visibleText(pages.get(p) || "").includes(RULE)) fail(`${p}: refund rule is missing or worded differently`);
   if (!visibleText(zh).includes("退款 = 已付金额 − 已完成投递数 × 你的单价。无开户费、无手续费。")) fail("/zh: refund rule is missing");
+
+  // short refund line: once on each pricing part
+  const once = { "/pricing": [main(pricing), "No setup fee. Stop any time and get back what wasn't used."], "/zh#pricing": [section(zh, "pricing"), "无开户费。随时可停，未使用部分按比例退款。"] };
+  for (const [where, [html, line]] of Object.entries(once)) if (visibleText(html).split(line).length !== 2) fail(`${where}: the refund line should show exactly once`);
 
   // prices: every number comes from the config
   const c = CONFIG.pricing;
-  const plans = planPrices(c);
-  const ex = refund(plans.group3.unit, c.minimum, Math.round(c.minimum * 0.4));
+  const inside = (html, attr) => (html.match(new RegExp(`<(article|div) [^>]*${attr}[\\s\\S]*?</\\1>`)) || [""])[0];
   const parts = { "/pricing": main(pricing), "/zh#pricing": section(zh, "pricing") };
   for (const [where, html] of Object.entries(parts)) {
     if (!html) {
       fail(`${where} is missing`);
       continue;
     }
-    const text = squash(visibleText(html));
-    for (const k of Object.values(plans)) {
-      const card = squash(visibleText((html.match(new RegExp(`<article data-plan="${k.key}"[\\s\\S]*?</article>`)) || [""])[0]));
-      for (const s of [usd(k.unit), usdShort(k.minimumTotal), `${c.minimum}+`]) if (!card.includes(s)) fail(`${where}: ${k.key} card should show ${s}`);
+    const lang = where === "/pricing" ? "en" : "zh";
+    const ask = { en: "Price on request", zh: "价格请咨询" }[lang];
+    const panels = { us: html.slice(html.indexOf('data-market="us"'), html.indexOf('data-market="hk"')), hk: html.slice(html.indexOf('data-market="hk"'), html.indexOf("data-extra=")) };
+    for (const [market, panel] of Object.entries(panels)) {
+      const at = `${where} (${market})`;
+      const min = minimumOrder(c, market);
+      const text = visibleText(panel);
+      for (const n of c.packs[market]) if (!text.includes(String(n))) fail(`${at}: pack of ${n} is missing`);
+      if (!text.includes({ en: "Hong Kong is priced separately from the US.", zh: "香港套餐单独定价。" }[lang])) fail(`${at}: Hong Kong line is missing`);
+      for (const l of CONFIG.levels) {
+        const card = visibleText(inside(panel, `data-level="${l.id}"`));
+        const unit = levelUnit(l, market);
+        const want = [l.name[lang], l.line[lang], ...(unit === null ? [ask] : [usd(unit), usdShort(unit * min), String(min)])];
+        for (const s of want) if (!card.includes(s)) fail(`${at}: ${l.id} card should show "${s}"`);
+        if (unit === null ? card.includes("$") : card.includes(ask)) fail(`${at}: ${l.id} card mixes a price and "${ask}"`);
+        const href = `href="/contact?plan=${l.id}${market === "hk" ? "&amp;market=hk" : ""}#start"`;
+        if (!panel.includes(href)) fail(`${at}: no button for ${l.id}`);
+
+        const strip = visibleText(inside(panel, `data-friends="${l.id}"`));
+        if (l.groupDiscount && unit !== null) {
+          for (const d of [c.group2Discount, c.group3Discount]) if (!strip.includes(usd(discounted(unit, d)))) fail(`${at}: friends strip should show ${usd(discounted(unit, d))}`);
+          if (!strip.includes(String(min))) fail(`${at}: friends strip should show the smallest order`);
+        } else if (strip) fail(`${at}: friends strip should be hidden for ${l.id}`);
+      }
     }
-    for (const n of [ex.paid, ex.used, ex.refund]) if (!text.includes(usd(n))) fail(`${where}: refund example should show ${usd(n)}`);
-    if (/¥|￥|RMB|CNY|人民币/i.test(text)) fail(`${where}: shows RMB`);
-
-    const at = html.indexOf("data-premium");
-    const bar = visibleText(html.slice(at, html.indexOf("data-refund", at)).replace(/^[^>]*>/, ""));
-    const premium = premiumUnit(c);
-    const onRequest = where === "/pricing" ? "Price on request" : "价格请咨询";
-    if (premium === null ? !bar.includes(onRequest) || bar.includes("$") : !bar.includes(usd(premium)) || bar.includes(onRequest)) fail(`${where}: Premium bar shows "${bar.trim()}"`);
+    const x = c.extras;
+    const show = (v) => (toCents(v) === null ? ask : usdShort(toCents(v)));
+    const wantExtra = { referral: [show(x.referral)], combo: x.freshCombo.flatMap((k) => [String(k.submissions), String(k.referrals), show(k.priceUsd)]), documents: [show(x.atsResume), show(x.coverLetter)] };
+    for (const [id, list] of Object.entries(wantExtra)) {
+      const card = visibleText(inside(html, `data-extra="${id}"`));
+      for (const s of list) if (!card.includes(s)) fail(`${where}: ${id} card should show "${s}"`);
+    }
+    if (/¥|￥|RMB|CNY|人民币/i.test(visibleText(html))) fail(`${where}: shows RMB`);
     if (/\$(?!\s*\d)/.test(visibleText(html))) fail(`${where}: "$" without a number`);
-
-    for (const plan of ["solo", "group-2", "group-3"]) if (!html.includes(`href="/contact?plan=${plan}#start"`)) fail(`${where}: no button for plan ${plan}`);
   }
   // with other prices in the config, none of the real ones may be left anywhere
   if (FIXTURE === "sample") {
-    for (const [p, html] of [...pages, ["/llms.txt", llms]]) for (const s of ["$1.20", "$0.96", "$0.84", "$120", "$96", "$84", "$50.40", "20%", "30%", "8 折", "7 折"]) if (visibleText(html).includes(s)) fail(`${p}: "${s}" is typed in, not from the config`);
+    for (const [p, html] of [...pages, ["/llms.txt", llms]]) for (const s of ["$1.20", "$0.96", "$0.84", "$120", "$96", "$84", "20%", "30%", "8 折", "7 折", "from 100", "100 for"]) if (visibleText(html).includes(s)) fail(`${p}: "${s}" is typed in, not from the config`);
   }
-  for (const p of ["/", "/faq", "/services"]) if (!visibleText(pages.get(p) || "").includes(`${usd(plans.solo.unit)} per submission, from ${c.minimum}`)) fail(`${p}: price summary is missing`);
-  const offer = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((d) => d["@type"] === "Offer");
-  if (offer?.price !== (plans.solo.unit / 100).toFixed(2) || offer?.priceCurrency !== "USD") fail(`/pricing: Offer JSON-LD price is ${offer?.price} ${offer?.priceCurrency}`);
+  if (FIXTURE === "empty") for (const [p, html] of pages) if (/\$\d/.test(visibleText(html))) fail(`${p}: shows a price although every price is empty`);
+  const offers = [...pricing.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).filter((d) => d["@type"] === "Offer").map((o) => `${o.price} ${o.priceCurrency}`);
+  const wantOffers = CONFIG.levels.map((l) => levelUnit(l, "us")).filter((u) => u !== null).map((u) => `${(u / 100).toFixed(2)} USD`);
+  if (offers.join() !== wantOffers.join()) fail(`/pricing: Offer JSON-LD is [${offers}], want [${wantOffers}]`);
+
+  // "Chat with us" pop-up
+  for (const [p, html] of pages) {
+    const dialog = (html.match(/<dialog[\s\S]*?<\/dialog>/) || [""])[0];
+    const want = { wecom: !!CONFIG.wecomContactUrl, whatsapp: !!CONFIG.whatsappNumber };
+    if (!!dialog !== (want.wecom || want.whatsapp)) fail(`${p}: chat pop-up ${dialog ? "should be hidden" : "is missing"}`);
+    for (const [id, on] of Object.entries(want)) if (dialog.includes(`data-chat="${id}"`) !== on) fail(`${p}: ${id} card in the pop-up should be ${on ? "shown" : "hidden"}`);
+    if (dialog && dialog.includes("mailto:") !== !!CONFIG.email) fail(`${p}: email line in the pop-up`);
+  }
 
   // student log in
   for (const [p, html] of pages) {
     const n = CONFIG.studentLoginUrl ? html.split(`href="${CONFIG.studentLoginUrl}"`).length - 1 : 0;
     const label = /Student log in|学员登录/.test(visibleText(html));
-    // header + phone menu + footer on every page; the hero (home) and the portal box add one more
-    const want = !CONFIG.studentLoginUrl ? 0 : ["/", "/zh", "/services", "/how-it-works"].includes(p) ? 4 : 3;
+    // header + phone menu + footer on every page; the hero and the live-link hints add more
+    const want = !CONFIG.studentLoginUrl ? 0 : ["/", "/zh"].includes(p) ? 5 : p === "/how-it-works" ? 4 : 3;
     if (n !== want || label !== want > 0) fail(`${p}: ${n} student log-in links, want ${want}`);
   }
 
@@ -188,30 +217,30 @@ async function issueB(pages) {
   if (CONFIG.wecomContactUrl) {
     for (const [p, html] of pages) {
       if (/href="[^"]*#wechat"/.test(html)) fail(`${p}: a WeChat button does not use the WeCom link`);
-      if (!html.includes(`href="${CONFIG.wecomContactUrl}"`)) fail(`${p}: no WeCom link`);
+      if (!decode(html).includes(`href="${CONFIG.wecomContactUrl}"`)) fail(`${p}: no WeCom link`);
     }
   }
 
   // comparison tables
-  for (const p of ["/", "/zh", "/pricing"]) {
+  for (const p of ["/", "/zh", "/services", "/pricing"]) {
     const table = ((pages.get(p) || "").match(/<table data-compare[\s\S]*?<\/table>/) || [])[0];
     if (!table) {
       fail(`${p}: no comparison table`);
       continue;
     }
     const rows = [...table.matchAll(/<tr[\s\S]*?<\/tr>/g)].map((m) => [...m[0].matchAll(/<t[hd][\s>][\s\S]*?<\/t[hd]>/g)].map((x) => x[0]));
-    if (rows.length !== 8 || rows.some((r) => r.length !== 4)) fail(`${p}: comparison table has rows of ${rows.map((r) => r.length).join(", ")} cells`);
+    if (rows.length !== 13 || rows.some((r) => r.length !== 4)) fail(`${p}: comparison table has rows of ${rows.map((r) => r.length).join(", ")} cells`);
     const words = p === "/zh" ? ["是", "否"] : ["Yes", "No"];
-    const sizes = new Set();
-    for (const cell of rows.flat()) {
-      if (!visibleText(cell).trim()) fail(`${p}: comparison table has a cell with no text`);
-      const svg = cell.match(/<svg width="(\d+)"[^>]*class="([^"]*)"/);
-      if (!svg) continue;
-      sizes.add(svg[1]);
-      const want = svg[2].includes("text-error-red") ? words[1] : words[0];
-      if (!cell.includes(`<span class="sr-only">${want}</span>`)) fail(`${p}: tick or cross without screen-reader text "${want}"`);
-    }
-    if (sizes.size !== 1) fail(`${p}: ticks and crosses have ${sizes.size} different sizes`);
+    // 4 rows from Standard, 4 more from Precision, 4 more from Premium
+    rows.slice(1).forEach((r, n) => {
+      r.slice(1).forEach((cell, level) => {
+        const yes = level >= Math.floor(n / 4);
+        const word = words[yes ? 0 : 1];
+        if (cell.includes("<svg") !== yes || !cell.includes(`<span class="sr-only">${word}</span>`)) fail(`${p}: comparison row ${n + 1}, level ${level + 1} should be "${word}"`);
+      });
+    });
+    if (new Set([...table.matchAll(/<svg width="(\d+)"/g)].map((m) => m[1])).size !== 1) fail(`${p}: ticks have different sizes`);
+    if ((pages.get(p) || "").split("<table data-compare").length !== 2) fail(`${p}: more than one comparison table`);
   }
 }
 const section2 = (html, tag) => (html.match(new RegExp(`<${tag}[\\s>][\\s\\S]*?</${tag}>`)) || [""])[0];
@@ -347,7 +376,7 @@ async function main() {
     for (const g of GOOGLE) if (s.includes(g)) fail(`${path.relative(ROOT, f)} references ${g}`);
   }
 
-  await issueB(pages);
+  await levelsAndPrices(pages);
 
   // config fixtures
   const all = [...pages.values()].join("\n");
@@ -363,9 +392,8 @@ async function main() {
   if (FIXTURE === "sample") {
     const want = {
       "/": ["https://wa.me/85200000000?text=Hello%20from%20the%20sample%20config", "mailto:hello@example.com", "Last updated December 2026", "Students served", "Sample caption", "Sample Company Limited · 1 Sample Road, Sample City", "https://example.com/linkedin"],
-      "/contact": ["sample-wechat-id", "9:00–18:00 (Sample time)", 'id="whatsapp"', 'id="wechat"', 'id="email"'],
-      "/faq": ["Within 2 sample days after your requirement sheet", "$2.35 per submission, from 60"],
-      "/services": ["$2.35 per submission, from 60"],
+      "/contact": ["sample-wechat-id", "9:00–18:00 (Sample time)", 'id="wechat"', 'id="email"', 'data-chat="whatsapp"'],
+      "/faq": ["Within 2 sample days after your requirement sheet", "Standard: $2.35 per submission, from 60"],
       "/about": ["Sample City", "Partner terms"],
       "/agencies": ["within one sample day", "https://example.com/partner-terms"],
       "/privacy": ["We keep your details for 12 sample months.", "hello@example.com"],

@@ -20,7 +20,7 @@ export function GET() {
   lines.push("- Markets: United States, Hong Kong");
   lines.push("- Languages: English, Chinese (中文)");
   lines.push("- Free start: 5 sample positions matched to your requirements, within 48 hours");
-  lines.push(`- Prices (US dollars): ${priceSummary.en}`);
+  lines.push(`- Prices (US dollars): ${priceSummary("en")}. Hong Kong is priced separately from the US.`);
   lines.push(`- Refunds: ${refundRule.en}`);
   lines.push("- Payment: card, WeChat Pay or Alipay.");
   lines.push("- No service can honestly guarantee interviews or offers, and we don't.", "");
@@ -39,8 +39,8 @@ export function GET() {
   lines.push("## Pages", "");
   const pages: Array<[string, string, string]> = [
     ["Home", "/", "What SynthLink is, services, process, results"],
-    ["Services", "/services", "Every service, how it is counted, the nine checks, Standard vs Premium"],
-    ["Pricing", "/pricing", "Price per submission, group discounts, refund example and comparison"],
+    ["Services", "/services", "Every service, the three levels compared: Standard, Precision and Premium"],
+    ["Pricing", "/pricing", "Prices for the US and Hong Kong, group discounts and the three levels compared"],
     ["How it works", "/how-it-works", "Five steps from résumé to first submissions"],
     ["Wall of Wins", "/wall-of-wins", "Offers, interviews and referrals students received"],
     ["For agencies", "/agencies", "Partnerships for study-abroad and career agencies"],

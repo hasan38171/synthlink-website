@@ -1,5 +1,6 @@
 import { config } from "@/lib/config";
 import { pendingRoutes } from "@/lib/routes";
+import { f1Note, premiumLines, progressLink } from "./levels";
 import { priceSummary, refundRule } from "./pricing";
 
 export type FaqItem = {
@@ -46,11 +47,11 @@ export function faqGroups(): FaqGroup[] {
           q: "Who submits my applications?",
           a: "Our team, on each employer's own website, using your résumé and the details you confirm with us.",
         },
-        { id: "progress", q: "How do I see progress?", a: "In your student portal: every position, its status and its screenshot. Your manager gives you the login details." },
+        { id: "progress", q: "How do I see progress?", a: `${progressLink.en}${config.studentLoginUrl ? " Prefer an account? Use Student log in, at the top of every page, with the details from your manager." : ""}` },
         {
           id: "exclude",
           q: "Can I leave out some companies?",
-          a: "Yes. Companies you leave out, and their subsidiaries, are never applied to, and the same job is never submitted twice.",
+          a: "Yes, in Precision and Premium: companies you leave out, and their subsidiaries, are never applied to. In every level, the same job is never submitted twice.",
         },
         ...(config.startTimeline
           ? [
@@ -64,7 +65,7 @@ export function faqGroups(): FaqGroup[] {
         {
           id: "interview",
           q: "What happens when an employer invites me to interview?",
-          a: "We pass invitations and online assessments to you the same day, with a short summary and the deadline.",
+          a: "In Precision and Premium, we pass invitations and online assessments to you the same day, with a short summary and the deadline.",
         },
       ],
     },
@@ -92,12 +93,14 @@ export function faqGroups(): FaqGroup[] {
         {
           id: "f1",
           q: "Do you help students on F-1 CPT, OPT or STEM OPT?",
-          a: "Yes. Most of our students are international. In Premium, every role is checked to be open to international students before we apply.",
+          a: "Yes. Most of our students are international. Premium only applies to employers that sponsor visas.",
         },
+        { id: "f1-premium", q: f1Note.en.title, a: f1Note.en.text },
+        { id: "premium", q: "What does Premium mean?", a: premiumLines.en.join(" ") },
         {
           id: "sponsor",
           q: "Can you get me visa sponsorship?",
-          a: "Sponsorship is the employer's decision. We check what each posting says about it and follow the rule in your requirement sheet.",
+          a: "Sponsorship is the employer's decision. In Premium, we apply only to employers that sponsor.",
         },
       ],
     },
@@ -108,7 +111,7 @@ export function faqGroups(): FaqGroup[] {
         {
           id: "cost",
           q: "How much does it cost?",
-          a: `${priceSummary.en}.`,
+          a: `${priceSummary("en")}.`,
           link: { href: "/pricing", label: "See pricing →" },
         },
         { id: "pay", q: "How do I pay?", a: "By card, WeChat Pay or Alipay." },

@@ -5,17 +5,39 @@ export type Counters = {
   studentsServed: number | null;
 };
 
-/** Prices in US dollars. Every number on the pricing parts is worked out from these. */
+export type Market = "us" | "hk";
+export type LevelId = "standard" | "precision" | "premium";
+/** US dollars, or "" for "Price on request". */
+export type Price = number | string;
+
+/** One level of résumé submission. */
+export type LevelConfig = {
+  id: LevelId;
+  name: { en: string; zh: string };
+  /** One line under the name. */
+  line: { en: string; zh: string };
+  /** United States / Hong Kong price of one submission. */
+  priceUsdPerSubmission: Price;
+  priceUsdPerSubmissionHk: Price;
+  /** true = shown in "Apply with friends". */
+  groupDiscount: boolean;
+};
+
+/** Every number on the pricing parts is worked out from these and from `levels`. */
 export type PricingConfig = {
-  /** Price of one submission, e.g. 1.2 */
-  perSubmission: number;
-  /** Smallest order per student, e.g. 100 */
-  minimum: number;
+  /** Pack sizes in submissions. The smallest one is the smallest order. */
+  packs: Record<Market, number[]>;
   /** % off for each student in a group of 2 / a group of 3 */
   group2Discount: number;
   group3Discount: number;
-  /** Premium price of one submission; "" shows "Price on request". */
-  premiumPerSubmission: number | string;
+  extras: {
+    /** One agreed referral. */
+    referral: Price;
+    freshCombo: Array<{ submissions: number; referrals: number; priceUsd: Price }>;
+    /** One tailored résumé / one cover letter. */
+    atsResume: Price;
+    coverLetter: Price;
+  };
 };
 
 export type SiteConfig = {
@@ -26,7 +48,7 @@ export type SiteConfig = {
   wechatId: string;
   /** Path in /public, e.g. "/wechat-qr.png". */
   wechatQrImage: string;
-  /** WeCom "Contact me" link (https://work.weixin.qq.com/ca/…). When set, every WeChat button opens it. */
+  /** WeCom "Contact me" link (https://work.weixin.qq.com/…). When set, every WeChat button opens it and "Chat with us" shows its QR code. */
   wecomContactUrl: string;
   /** Student portal address. Empty hides every "Student log in" link. */
   studentLoginUrl: string;
@@ -42,6 +64,7 @@ export type SiteConfig = {
   replyTime: string;
   /** FAQ "How soon do submissions start?", e.g. "Within 2 working days" */
   startTimeline: string;
+  levels: LevelConfig[];
   pricing: PricingConfig;
   /** e.g. "7 working days" */
   refundTime: string;

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
-import { IAM, isGroupPlan, MARKETS, MAX_RESUME_BYTES, PLAN_ZH, planFromSearch, PLANS, REPLY, RESUME_EXT, STUDENTS_PER_MONTH } from "@/lib/lead-constants";
+import { IAM, isGroupPlan, marketFromSearch, MARKETS, MAX_RESUME_BYTES, PLAN_ZH, planFromSearch, PLANS, REPLY, RESUME_EXT, STUDENTS_PER_MONTH } from "@/lib/lead-constants";
 import { WeChatIcon, WhatsAppIcon } from "./icons";
 import { SmartLink, cx } from "./ui";
 
@@ -138,6 +138,22 @@ function useSubmit(validate?: (f: HTMLFormElement) => Record<string, string>) {
 
 const noSubscribe = () => () => {};
 
+/** "Market" choice; the Hong Kong price cards open the form with ?market=hk. */
+function MarketField() {
+  const fromUrl = useSyncExternalStore(noSubscribe, () => marketFromSearch(window.location.search), () => MARKETS[0]);
+  const [chosen, setChosen] = useState<string | null>(null);
+  return (
+    <label className={field}>
+      Market
+      <select name="market" value={chosen ?? fromUrl} onChange={(e) => setChosen(e.target.value)} className={input}>
+        {MARKETS.map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 /**
  * "Plan" choice, plus the group members' names for a group plan. The pricing buttons open
  * /contact?plan=…, read here in the browser so that the page itself stays static.
@@ -210,14 +226,7 @@ export function LeadForm({ contact, page }: { contact: Contact; page: string }) 
           ))}
         </select>
       </label>
-      <label className={field}>
-        Market
-        <select name="market" defaultValue="United States" className={input}>
-          {MARKETS.map((v) => (
-            <option key={v}>{v}</option>
-          ))}
-        </select>
-      </label>
+      <MarketField />
       <PlanFields errors={errors} />
       <label className={field}>
         Target roles

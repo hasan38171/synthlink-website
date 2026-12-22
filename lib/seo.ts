@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { config, SITE_URL, socialLinks, whatsappUrl } from "./config";
-import { planPrices } from "./pricing";
+import { levelUnit, minimumOrder } from "./pricing";
 
 export const SITE_NAME = "SynthLink";
 
@@ -156,19 +156,24 @@ export function serviceLd(s: { name: string; description: string; counted: strin
   };
 }
 
-/** /pricing: the single-student price of one résumé submission. */
+/** /pricing: one Offer per level that has a United States price. */
 export function submissionOfferLd() {
-  return {
+  return config.levels.flatMap((l) => {
+    const unit = levelUnit(l, "us");
+    if (unit === null) return [];
+    const name = `Résumé submission · ${l.name.en}`;
+    return {
     "@context": "https://schema.org",
     "@type": "Offer",
-    name: "Résumé submission",
-    price: (planPrices(config.pricing).solo.unit / 100).toFixed(2),
+    name,
+    price: (unit / 100).toFixed(2),
     priceCurrency: "USD",
-    eligibleQuantity: { "@type": "QuantitativeValue", minValue: config.pricing.minimum, unitText: "submission" },
+    eligibleQuantity: { "@type": "QuantitativeValue", minValue: minimumOrder(config.pricing, "us"), unitText: "submission" },
     url: absolute("/pricing"),
-    itemOffered: { "@type": "Service", name: "Résumé submission", provider: { "@id": `${SITE_URL}/#organization` } },
+    itemOffered: { "@type": "Service", name, provider: { "@id": `${SITE_URL}/#organization` } },
     offeredBy: { "@id": `${SITE_URL}/#organization` },
-  };
+    };
+  });
 }
 
 export function webPageLd(type: "AboutPage" | "ContactPage", path: string, name: string, description: string) {

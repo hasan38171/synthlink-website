@@ -1,11 +1,11 @@
 import Image from "next/image";
 import { PageShell } from "@/components/page-shell";
 import { ButtonLink, Container, PageHero, Section } from "@/components/ui";
-import { MailIcon, WhatsAppIcon } from "@/components/icons";
+import { MailIcon } from "@/components/icons";
 import { CopyButton } from "@/components/copy-button";
-import { WeChatButton } from "@/components/contact-buttons";
+import { ChatCards, hasChat } from "@/components/chat-cards";
 import { LeadSection } from "@/components/lead-section";
-import { config, hasEmail, hasWechat, whatsappUrl } from "@/lib/config";
+import { config, hasEmail } from "@/lib/config";
 import { breadcrumbLd, pageMetadata, webPageLd } from "@/lib/seo";
 
 const description =
@@ -14,10 +14,11 @@ const description =
 export const metadata = pageMetadata({ path: "/contact", title: "Contact SynthLink · WhatsApp, WeChat, email", description });
 
 export default function ContactPage() {
-  const wa = whatsappUrl();
   const hours = config.replyHours ? `, ${config.replyHours}` : "";
   const zone = config.timeZone ? ` (${config.timeZone})` : "";
-  const cards = [wa, hasWechat(), hasEmail()].filter(Boolean).length;
+  // ID / QR card for the case without a WeCom link, or next to it when an ID is set too
+  const wechatCard = config.wechatId !== "" || config.wechatQrImage !== "";
+  const cards = hasChat() || wechatCard || hasEmail();
 
   return (
     <PageShell
@@ -32,21 +33,9 @@ export default function ContactPage() {
 
       {cards ? (
         <Section className="pt-4 pb-14">
-          <Container className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-4">
-            {wa ? (
-              <div id="whatsapp" className="flex flex-col gap-3 rounded-[24px] border-2 border-green p-7">
-                <span className="flex h-[52px] w-[52px] items-center justify-center rounded-[14px] bg-mint">
-                  <WhatsAppIcon size={26} />
-                </span>
-                <h2 className="text-2xl font-bold">WhatsApp</h2>
-                <span className="text-lg font-semibold">{config.whatsappNumber}</span>
-                <span className="text-base leading-normal text-stone">Best for students in Hong Kong, the UK and anywhere outside China.</span>
-                <ButtonLink href={wa} className="mt-auto w-full">
-                  Open WhatsApp chat
-                </ButtonLink>
-              </div>
-            ) : null}
-            {hasWechat() ? (
+          <Container className="mx-auto grid max-w-[1000px] grid-cols-[repeat(auto-fit,minmax(min(300px,100%),400px))] justify-center gap-4">
+            <ChatCards />
+            {wechatCard ? (
               <div id="wechat" className="flex flex-col gap-3 rounded-[24px] border border-line p-7">
                 <div className="flex items-center gap-4">
                   {config.wechatQrImage ? (
@@ -70,7 +59,6 @@ export default function ContactPage() {
                   </span>
                 ) : null}
                 {config.wechatId ? <CopyButton text={config.wechatId} label="Copy WeChat ID" done="WeChat ID copied" /> : null}
-                {config.wecomContactUrl ? <WeChatButton className="mt-auto w-full" /> : null}
               </div>
             ) : null}
             {hasEmail() ? (
