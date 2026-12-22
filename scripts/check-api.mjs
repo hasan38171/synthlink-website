@@ -80,10 +80,10 @@ try {
   }
 
   // plan and group members
-  r = await post(3995, lead({ plan: "Group of 2", groupMembers: "Test Friend" }));
-  if (r.status !== 200 || !sent.at(-1).body.text.includes("Plan: Group of 2\nGroup members: Test Friend")) fail("group lead: plan or group members missing in the email");
-  r = await post(3995, lead({ plan: "On your own", groupMembers: "Test Friend" }));
-  if (r.status !== 200 || !sent.at(-1).body.text.includes("Plan: On your own") || sent.at(-1).body.text.includes("Group members")) fail("single lead: should list the plan and no group members");
+  r = await post(3995, lead({ plan: "Standard with friends (2 or 3 students)", groupMembers: "Test Friend" }));
+  if (r.status !== 200 || !sent.at(-1).body.text.includes("Plan: Standard with friends (2 or 3 students)\nGroup members: Test Friend")) fail("group lead: plan or group members missing in the email");
+  r = await post(3995, lead({ plan: "Precision", groupMembers: "Test Friend" }));
+  if (r.status !== 200 || !sent.at(-1).body.text.includes("Plan: Precision") || sent.at(-1).body.text.includes("Group members")) fail("single lead: should list the plan and no group members");
   r = await post(3995, lead({ plan: "Something else" }));
   if (r.status !== 422 || !r.body.fields?.plan) fail(`unknown plan: got ${r.status}`);
 

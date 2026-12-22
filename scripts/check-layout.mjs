@@ -5,17 +5,26 @@
  *   - the header never overflows and its links never overlap (760 to 1440)
  *   - header breakpoints: menu button below 760, nav from 760, chat chips from 1360
  *   - pricing buttons open the contact form with the plan already chosen
+ *   - "Chat with us" pop-up: opens, closes, keeps focus inside, fits, and its QR codes decode
+ *   - market switch: US first, Hong Kong on click
  *   - phone menu: 44×44 button, aria-expanded, Esc closes
  * Run after `next build`. Uses the Chromium that Playwright installed
  * (or PLAYWRIGHT_CHROMIUM_PATH).
  */
 import { spawn } from "node:child_process";
 import path from "node:path";
+import jsQR from "jsqr";
+import { PNG } from "pngjs";
 import { chromium } from "playwright";
+import { whatsappLink } from "../lib/whatsapp.ts";
+import siteConfig from "../site.config.ts";
+import emptyConfig from "../tests/fixtures/empty.config.ts";
+import sampleConfig from "../tests/fixtures/sample.config.ts";
 
 const PORT = Number(process.env.CHECK_PORT || 3998);
 const BASE = `http://127.0.0.1:${PORT}`;
 const PAGES = ["/", "/services", "/pricing", "/how-it-works", "/wall-of-wins", "/agencies", "/blog", "/faq", "/about", "/contact", "/privacy", "/refund-policy", "/zh", "/this-page-does-not-exist"];
+const CONFIG = { empty: emptyConfig, sample: sampleConfig }[process.env.SITE_CONFIG_FIXTURE] ?? siteConfig;
 const errors = [];
 
 const server = spawn(process.execPath, [path.join(process.cwd(), "node_modules/next/dist/bin/next"), "start", "-p", String(PORT)], { stdio: "ignore" });
@@ -66,7 +75,7 @@ try {
     });
     if (r.overflow || r.out.length) errors.push(`${home} header @${width}px overflows: ${r.out.join(", ") || "row too wide"}`);
     if (!r.navVisible) errors.push(`${home} header @${width}px: nav should be visible`);
-    const chips = (await page.locator('header a:has-text("WhatsApp") >> visible=true').count()) > 0;
+    const chips = (await page.locator('header a:text-matches("WhatsApp|WeChat|微信") >> visible=true').count()) > 0;
     if (hasChips && width >= 1360 && !chips) errors.push(`${home} header @${width}px: chat chips should show`);
     if (width < 1360 && chips) errors.push(`${home} header @${width}px: chat chips should be hidden`);
     if (await page.locator('header button[aria-expanded]').isVisible()) errors.push(`${home} header @${width}px: menu button should be hidden`);
@@ -78,23 +87,84 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
     for (const [from, plan, value] of [
-      ["/pricing", "solo", "On your own"],
-      ["/pricing", "group-2", "Group of 2"],
-      ["/zh", "group-3", "Group of 3"],
+      ["/pricing", "standard", "Standard"],
+      ["/pricing", "premium", "Premium"],
+      ["/zh", "precision", "Precision"],
     ]) {
       await page.goto(BASE + from, { waitUntil: "load" });
       await page.locator(`main a[href="/contact?plan=${plan}#start"]`).click();
       await page.waitForURL(`**/contact?plan=${plan}#start`);
       const chosen = await page.waitForFunction((v) => document.querySelector('select[name="plan"]')?.value === v, value, { timeout: 5000 }).catch(() => null);
       if (!chosen) errors.push(`${from}: plan ${plan} is not chosen in the form`);
-      const members = await page.locator('input[name="groupMembers"]').count();
-      if (members !== (plan === "solo" ? 0 : 1)) errors.push(`${from}: plan ${plan} shows ${members} group-member fields`);
     }
-    await page.locator('select[name="plan"]').selectOption("Premium service (quote)");
+    const plan = page.locator('select[name="plan"]');
+    await plan.selectOption("Standard with friends (2 or 3 students)");
+    if (!(await page.locator('input[name="groupMembers"]').count())) errors.push("form: a group plan should ask for the group members");
+    await plan.selectOption("Premium");
     if (await page.locator('input[name="groupMembers"]').count()) errors.push("form: group-member field should go when the plan is not a group");
     await page.goto(`${BASE}/contact`, { waitUntil: "load" });
     if ((await page.locator('select[name="plan"]').inputValue()) !== "") errors.push("form: no plan should be chosen on /contact");
     await ctx.close();
+  }
+
+  // market switch
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+    const page = await ctx.newPage();
+    await page.goto(`${BASE}/pricing`, { waitUntil: "load" });
+    const us = page.locator('[data-market="us"]');
+    const hk = page.locator('[data-market="hk"]');
+    if (!(await us.isVisible()) || (await hk.isVisible())) errors.push("/pricing: the United States should be chosen first");
+    await page.getByRole("button", { name: "Hong Kong", exact: true }).click();
+    if ((await us.isVisible()) || !(await hk.isVisible())) errors.push("/pricing: Hong Kong prices should show after a click");
+    await hk.locator('[data-level="standard"] a').click();
+    await page.waitForURL("**/contact?plan=standard&market=hk#start");
+    const market = await page.waitForFunction(() => document.querySelector('select[name="market"]')?.value === "Hong Kong", null, { timeout: 5000 }).catch(() => null);
+    if (!market) errors.push("form: Hong Kong is not chosen after a Hong Kong price card");
+    await ctx.close();
+  }
+
+  // "Chat with us" pop-up
+  const wa = whatsappLink(CONFIG.whatsappNumber, CONFIG.whatsappMessage);
+  if (CONFIG.wecomContactUrl || wa) {
+    for (const [width, p] of [[360, "/"], [360, "/zh"], [360, "/contact"], [1280, "/pricing"]]) {
+      const at = `pop-up on ${p} @${width}px`;
+      const ctx = await browser.newContext({ viewport: { width, height: 740 }, deviceScaleFactor: 2 });
+      const page = await ctx.newPage();
+      await page.goto(BASE + p, { waitUntil: "load" });
+      const button = page.locator("button.chat-fab");
+      const dialog = page.locator("dialog");
+      if (await dialog.isVisible()) errors.push(`${at}: should start closed`);
+      await button.click();
+      if (!(await dialog.isVisible())) errors.push(`${at}: does not open`);
+      const size = await dialog.evaluate((d) => ({ inner: d.scrollWidth - d.clientWidth, page: document.documentElement.scrollWidth, box: d.getBoundingClientRect().toJSON() }));
+      if (size.inner > 0 || size.page > width || size.box.left < 0 || size.box.right > width || size.box.top < 0 || size.box.bottom > 740.5) errors.push(`${at}: does not fit (${JSON.stringify(size)})`);
+      if (width < 640 && Math.abs(size.box.bottom - 740) > 1) errors.push(`${at}: should sit at the bottom on phones`);
+      for (let i = 0; i < 12; i++) {
+        await page.keyboard.press("Tab");
+        if (!(await page.evaluate(() => document.activeElement === document.body || !!document.activeElement.closest("dialog")))) errors.push(`${at}: focus leaves the pop-up`);
+      }
+      for (const [id, url] of [["wecom", CONFIG.wecomContactUrl], ["whatsapp", wa]]) {
+        const card = dialog.locator(`[data-chat="${id}"]`);
+        if ((await card.count()) !== (url ? 1 : 0)) errors.push(`${at}: ${id} card should be ${url ? "shown" : "hidden"}`);
+        if (!url || !(await card.count())) continue;
+        const png = PNG.sync.read(await card.locator('svg[role="img"]').screenshot());
+        const read = jsQR(new Uint8ClampedArray(png.data), png.width, png.height)?.data;
+        if (read !== url) errors.push(`${at}: ${id} QR code reads "${read}", want "${url}"`);
+        if ((await card.locator("a").getAttribute("href")) !== url) errors.push(`${at}: ${id} button has another address`);
+      }
+      await page.keyboard.press("Escape");
+      if (await dialog.isVisible()) errors.push(`${at}: Esc should close it`);
+      if (!(await button.evaluate((b) => b === document.activeElement))) errors.push(`${at}: focus should go back to the button`);
+      await button.click();
+      await dialog.locator("button").click();
+      if (await dialog.isVisible()) errors.push(`${at}: the close button should close it`);
+      await button.click();
+      await dialog.locator('a[href="/contact#start"]').click();
+      await page.waitForURL("**/contact#start");
+      if (await dialog.isVisible()) errors.push(`${at}: should close when the form link is used`);
+      await ctx.close();
+    }
   }
 
   // phone menu

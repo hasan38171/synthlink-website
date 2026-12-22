@@ -12,8 +12,10 @@ The approved design is in `synthlink-design-reference/` (reference only; it is n
 | Blog posts (MDX) | `content/blog/` — see `content/blog/README.md` |
 | FAQ questions and answers | `content/faq.ts` |
 | Services (names, how each is counted) | `content/services.ts` |
-| Pricing cards and the refund rule (numbers come from `pricing` in `site.config.ts`) | `content/pricing.ts` |
-| Comparison table (home, `/zh`, `/pricing`) | `content/compare.ts` |
+| The three levels: names, one-line descriptions, prices | `levels` in `site.config.ts` |
+| Pack sizes, group discounts, referral, Fresh Combo and add-on prices | `pricing` in `site.config.ts` |
+| Level ticks, comparison table, Premium wording, F-1 note | `content/levels.ts` |
+| Wording around the prices and the refund rule | `content/pricing.ts` |
 | Privacy policy and refund policy dates | `content/legal.ts` (the text is in `app/(en)/privacy` and `app/(en)/refund-policy`) |
 | Chinese home page (`/zh`) | `app/(zh)/zh/page.tsx`; Chinese header and footer labels in `lib/i18n.ts` |
 

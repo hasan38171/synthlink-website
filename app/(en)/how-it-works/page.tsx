@@ -3,7 +3,9 @@ import { PageShell } from "@/components/page-shell";
 import { ArrowLink, ButtonLink, CtaBand, PageHero, PictureSlot, Section, StepNumber, cx } from "@/components/ui";
 import { WhatsAppButton } from "@/components/contact-buttons";
 import { FlowChips, FlowPanel } from "@/components/flow-chips";
-import { PortalRows } from "@/components/service-map";
+import { LoginHint } from "@/components/login-hint";
+import { PortalRows } from "@/components/portal-rows";
+import { progressLink } from "@/content/levels";
 import { config } from "@/lib/config";
 import { breadcrumbLd, pageMetadata } from "@/lib/seo";
 
@@ -11,7 +13,7 @@ export const metadata = pageMetadata({
   path: "/how-it-works",
   title: "How it works · SynthLink",
   description:
-    "Five steps from your résumé to your first submissions: your requirement sheet, checked jobs, screenshots of every submission and your student portal.",
+    "Five steps from your résumé to your first submissions: your requirement sheet, checked jobs, screenshots of every submission and a live progress link.",
 });
 
 function Step({ n, title, children, aside, mint }: { n: number; title: string; children: ReactNode; aside: ReactNode; mint?: boolean }) {
@@ -94,12 +96,12 @@ export default function HowItWorksPage() {
             }
           >
             <p className={p}>
-              We read each job description in full and check it against your sheet: title, location, years, degree, excluded companies,
-              salary and, in Premium, whether the role is open to international students and when it was posted. We submit only to jobs
-              that match your sheet.
+              Each job is checked against your sheet: title, location, job type and experience level. In Precision and Premium we read every
+              job description in full and also check degree, salary, language and the companies you leave out. Premium adds employers that
+              sponsor visas and fresh positions. We submit only to jobs that match your sheet.
             </p>
-            <ArrowLink href="/services#checks" className="self-start">
-              See the nine checks →
+            <ArrowLink href="/services#compare" className="self-start">
+              Compare the three levels →
             </ArrowLink>
           </Step>
           <Step
@@ -124,17 +126,13 @@ export default function HowItWorksPage() {
             aside={
               <div className="flex min-w-0 flex-[1_1_360px] flex-col gap-4 rounded-[18px] border border-line bg-white lg2:flex-[0_0_540px] px-[clamp(16px,3vw,26px)] pt-1.5 pb-5">
                 <PortalRows />
-                {config.studentLoginUrl ? (
-                  <ButtonLink href={config.studentLoginUrl} variant="outline" size="md" className="self-start">
-                    Student log in
-                  </ButtonLink>
-                ) : null}
+                <LoginHint />
               </div>
             }
           >
             <ul className={ul}>
-              <li>Your student portal: every position, its screenshot and status</li>
-              <li>Interview invitations and assessments passed on the same day</li>
+              <li>{progressLink.en}</li>
+              <li>Interview invitations and assessments passed on the same day in Precision and Premium</li>
               <li>A daily list of new positions in Premium</li>
               <li>Chat with us on WhatsApp or WeChat at any time</li>
             </ul>

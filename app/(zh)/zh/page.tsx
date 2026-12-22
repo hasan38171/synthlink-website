@@ -2,16 +2,19 @@ import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { PageShell } from "@/components/page-shell";
-import { ArrowLink, ButtonLink, Container, PictureSlot, Section, SectionHead, StepNumber, cx } from "@/components/ui";
+import { ArrowLink, ButtonLink, Container, PictureSlot, Section, SectionHead, StepNumber } from "@/components/ui";
 import { CheckIcon, CrossIcon, DocIcon, PeopleIcon, SendIcon, WhatsAppIcon } from "@/components/icons";
 import { CountersRow, LogoStrip, ResultCard } from "@/components/results";
-import { CompareTable } from "@/components/compare-table";
+import { AgencySections, agencyHero } from "@/components/agency-sections";
+import { CompareTable, compareTitle } from "@/components/compare-table";
+import { LoginHint } from "@/components/login-hint";
 import { FlowChips } from "@/components/flow-chips";
 import { WeChatButton } from "@/components/contact-buttons";
 import { StepCard } from "@/components/step-card";
 import { PricingBlock } from "@/components/pricing-block";
 import { FaqList } from "@/components/faq-list";
-import { pricingHead, priceSummary } from "@/content/pricing";
+import { f1Note, premiumLines, progressLink } from "@/content/levels";
+import { priceSummary, pricingTitle, refundRule } from "@/content/pricing";
 import { cases } from "@/content/results";
 import { config, hasWechat, joinParts, whatsappUrl, zhMonth, SITE_URL } from "@/lib/config";
 import { faqLd, pageMetadata } from "@/lib/seo";
@@ -31,27 +34,24 @@ type Step = { title: string; text: string; flow?: ComponentProps<typeof FlowChip
 const steps: Step[] = [
   { title: "发送简历", text: "你的简历、求职要求和所选套餐。" },
   { title: "整理需求表", text: "每一条要求都变成我们核对的规则。" },
-  { title: "寻找并核对岗位", text: "每个岗位都完整阅读，逐条核对你的规则。", flow: { items: ["搜索", "完整阅读职位描述", "适合你"] } },
+  { title: "寻找并核对岗位", text: "每个岗位都核对你的规则；精准与国际生专享逐条阅读完整 JD。", flow: { items: ["搜索", "完整阅读职位描述", "适合你"] } },
   {
     title: "投递与内推",
     text: "每次投递都有截图；内推只来自员工的真实回复。",
     flow: { items: ["新岗位", "团队在雇主官网投递", "截图已保存"] },
   },
-  { title: "随时掌握进度", text: "在学员中心查看进度；面试邮件当天转达；每日岗位清单。" },
-];
-
-const packages = [
-  { name: "标准版", text: "按需求表匹配岗位，核心核对，每次投递有截图，可在学员中心查看。" },
-  { name: "高级版", featured: true, text: "标准版全部内容，另加：确认接受国际学生、只投直招雇主、每家公司一个岗位、只投 24–48 小时内发布的岗位。" },
-  { name: "员工内推", text: "针对你投递的岗位，联系该公司员工，每个岗位一条个性化消息，同意后才计数。" },
-  { name: "ATS 简历 + 求职信", text: "保留原版式按岗位定制，每个岗位一封求职信。" },
+  { title: "随时掌握进度", text: "每个级别都有实时进度链接；精准与国际生专享当天转达面试邮件。" },
 ];
 
 const faq = [
   { id: "guarantee", q: "能保证结果吗？", a: "不能。没有人能诚实地保证面试或录用。我们保证的是：每个岗位都核对你的要求，每次投递都有记录。" },
   { id: "who", q: "谁来投递我的申请？", a: "我们的团队，在雇主官网使用你的简历和你确认过的信息投递。" },
   { id: "charged", q: "内推怎么收费？", a: "只有员工同意内推你时才计费，发出消息不收费。" },
-  { id: "f1", q: "持 F-1 CPT、OPT 或 STEM OPT 可以吗？", a: "可以。我们的大多数学员都是国际学生。高级版会在投递前确认每个岗位接受国际学生。" },
+  { id: "f1", q: "持 F-1 CPT、OPT 或 STEM OPT 可以吗？", a: "可以。我们的大多数学员都是国际学生。国际生专享只投递支持签证担保的雇主。" },
+  { id: "f1-premium", q: f1Note.zh.title, a: f1Note.zh.text },
+  { id: "premium", q: "国际生专享包含什么？", a: premiumLines.zh.join("") },
+  { id: "cost", q: "价格是多少？", a: `${priceSummary("zh")}。香港套餐单独定价。` },
+  { id: "refund", q: "退款规则是什么？", a: refundRule.zh },
   { id: "contact", q: "怎么联系你们？", a: "WhatsApp、微信、邮件或表单都可以，我们用中文或英文回复。" },
 ];
 
@@ -140,7 +140,7 @@ export default function ChineseHomePage() {
                 <h3 className="text-[22px] font-bold tracking-[-0.02em]">{s.title}</h3>
                 <p className="text-[17px] leading-[1.6] text-text-2">{s.text}</p>
                 <span className="self-start rounded-pill border border-line bg-off-white px-3 py-1.5 text-sm text-stone">{s.counted}</span>
-                <ArrowLink href="/zh#packages" className="mt-auto">
+                <ArrowLink href="/zh#pricing" className="mt-auto">
                   了解更多<span className="sr-only">：{s.title}</span> →
                 </ArrowLink>
               </article>
@@ -207,14 +207,15 @@ export default function ChineseHomePage() {
           <SectionHead title="看得见的证明" sub="我们工作时你能看到什么，无需等待报告。" />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(min(320px,100%),1fr))] gap-5">
             {[
-              ["学员中心截图", "你的学员中心", "用顾问提供的账号登录后，可查看每个岗位、投递截图和状态。"],
+              ["进度链接截图", "专属实时进度链接", progressLink.zh.replace("专属实时进度链接：", "")],
               ["投递截图", "投递时即时截图", "在提交的那一刻截图并保存在该岗位记录中，每一份申请都可查。"],
-              ["面试邮件提醒", "面试邮件当天转达", "面试邀请与在线测评附简要说明转给你，不错过任何截止日期。"],
+              ["面试邮件提醒", "面试邮件当天转达", "精准与国际生专享：面试邀请与在线测评附简要说明转给你，不错过任何截止日期。"],
             ].map(([slot, title, text]) => (
               <article key={title} className="flex flex-col gap-3 rounded-card border border-line bg-white p-[22px]">
                 <PictureSlot label={slot} className="aspect-[16/10] w-full rounded-[14px]" />
                 <h3 className="text-xl font-bold">{title}</h3>
                 <p className="text-base leading-[1.55] text-text-2">{text}</p>
+                {slot === "进度链接截图" ? <LoginHint locale="zh" /> : null}
               </article>
             ))}
           </div>
@@ -236,40 +237,16 @@ export default function ChineseHomePage() {
         </Container>
       </Section>
 
-      <Section className="py-12">
+      <Section id="compare" className="py-12">
         <Container className="flex flex-col gap-8">
-          <SectionHead title="对比一览" />
+          <SectionHead title={compareTitle.zh} />
           <CompareTable locale="zh" />
-        </Container>
-      </Section>
-
-      <Section id="packages" className="py-14">
-        <Container className="flex flex-col gap-8">
-          <SectionHead title="按需选择" sub={`${priceSummary.zh}。`} subClass="max-w-[760px]" />
-          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(260px,100%),1fr))] gap-4">
-            {packages.map((p) => (
-              <article key={p.name} className={cx("flex flex-col gap-3 rounded-card bg-white p-[26px]", p.featured ? "border-2 border-green" : "border border-line")}>
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="text-[22px] font-bold">{p.name}</h3>
-                  {p.featured ? <span className="rounded-pill bg-mint px-2.5 py-[5px] text-[13px] font-bold text-green-hover">最多人选</span> : null}
-                </div>
-                <p className="text-base leading-[1.55] text-text-2">{p.text}</p>
-                <ButtonLink href="/zh#start" variant={p.featured ? "primary" : "outline"} size="block" className="mt-auto">
-                  获取报价<span className="sr-only">：{p.name}</span>
-                </ButtonLink>
-              </article>
-            ))}
-          </div>
-          <div className="flex flex-wrap justify-center gap-x-8">
-            <ArrowLink href="/zh#pricing">查看价格 →</ArrowLink>
-            <ArrowLink href="/services#packages">比较套餐 →</ArrowLink>
-          </div>
         </Container>
       </Section>
 
       <Section id="pricing" className="py-14">
         <div className="flex flex-col gap-8">
-          <SectionHead title={pricingHead.zh.title} sub={pricingHead.zh.sub} />
+          <SectionHead title={pricingTitle.zh} sub="简历投递分三个级别，先选市场，再选适合你的级别。" />
           <PricingBlock locale="zh" />
         </div>
       </Section>
@@ -278,9 +255,9 @@ export default function ChineseHomePage() {
         <Container className="on-dark flex flex-wrap items-center gap-x-12 gap-y-8 rounded-band bg-deep-green p-[clamp(28px,5vw,56px)] text-white">
           <div className="flex min-w-0 flex-[999_1_480px] flex-col gap-4">
             <p className="text-[13px] font-bold tracking-[0.08em] text-light-green">面向留学与求职机构</p>
-            <h2 className="text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.03em]">为合作机构提供求职执行服务</h2>
+            <h2 className="text-[clamp(28px,3.6vw,40px)] font-extrabold tracking-[-0.03em]">{agencyHero.zh.title}</h2>
             <p className="text-lg leading-[1.6] text-footer-text">
-              机构提供学生与需求，我们负责岗位匹配、投递与内推，并为每位学生提供学员中心，页面不显示 SynthLink 名称。
+              {agencyHero.zh.text}
             </p>
           </div>
           <ButtonLink href="/zh#start" variant="light" className="shrink-0">
@@ -288,6 +265,8 @@ export default function ChineseHomePage() {
           </ButtonLink>
         </Container>
       </Section>
+
+      <AgencySections locale="zh" />
 
       <Section id="faq" className="py-14">
         <div className="mx-auto flex max-w-[860px] flex-col gap-2">

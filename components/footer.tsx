@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { chrome, type Locale } from "@/lib/i18n";
 import { config, hasEmail, joinParts, socialLinks, wechatUrl, whatsappUrl } from "@/lib/config";
-import { Mark } from "./icons";
+import { ChatPanel, hasChat } from "./chat-cards";
+import { ChatDialog } from "./chat-dialog";
+import { ChatIcon, Mark } from "./icons";
 import { SmartLink } from "./ui";
 
 const year = new Date().getFullYear();
@@ -79,35 +81,22 @@ export function Footer({ locale = "en" }: { locale?: Locale }) {
   );
 }
 
-/** Floating "Chat with us" button, bottom-right on every page. */
+/** Floating "Chat with us" button, bottom-right on every page: opens the QR pop-up. */
 export function ChatFab({ locale = "en" }: { locale?: Locale }) {
   const t = chrome(locale);
-  const wa = whatsappUrl();
   const cls =
     "chat-fab fixed z-40 flex h-14 items-center gap-2 rounded-pill bg-green px-5 text-[15px] font-semibold text-white no-underline shadow-[0_10px_24px] shadow-deep-green/30 hover:bg-green-hover hover:text-white";
-  if (wa) {
+  if (hasChat()) {
     return (
-      <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={t.chatAria} className={cls}>
-        <ChatGlyph />
-        {t.chat}
-      </a>
+      <ChatDialog label={t.chat} closeLabel={t.chatClose} className={cls}>
+        <ChatPanel locale={locale} />
+      </ChatDialog>
     );
   }
   return (
     <Link href={t.contactHref} className={cls}>
-      <ChatGlyph />
+      <ChatIcon />
       {t.chat}
     </Link>
-  );
-}
-
-function ChatGlyph() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M20.5 11.5a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1.4-4.4A8.5 8.5 0 1 1 20.5 11.5z" />
-      <circle cx="8.5" cy="11.5" r="0.6" />
-      <circle cx="12" cy="11.5" r="0.6" />
-      <circle cx="15.5" cy="11.5" r="0.6" />
-    </svg>
   );
 }

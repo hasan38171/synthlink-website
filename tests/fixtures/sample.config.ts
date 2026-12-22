@@ -17,7 +17,56 @@ const sampleConfig: SiteConfig = {
   replyTime: "one sample day",
   startTimeline: "Within 2 sample days",
   // different from the real prices on purpose: proves that every number on the site follows the config
-  pricing: { perSubmission: 2.35, minimum: 60, group2Discount: 10, group3Discount: 25, premiumPerSubmission: 4.5 },
+  levels: [
+    {
+      id: "standard",
+      name: { en: "Standard", zh: "标准" },
+      line: {
+        en: "Matched by title: title, location, job type and experience level.",
+        zh: "按职位名、地点、岗位类型与经验级别匹配投递。",
+      },
+      priceUsdPerSubmission: 2.35,
+      priceUsdPerSubmissionHk: 2.05,
+      groupDiscount: true,
+    },
+    {
+      id: "precision",
+      name: { en: "Precision", zh: "精准" },
+      line: {
+        en: "Every job description read in full; duties matched to your résumé and LinkedIn.",
+        zh: "逐条阅读 JD，职责与简历及 LinkedIn 匹配。",
+      },
+      priceUsdPerSubmission: 3.15,
+      priceUsdPerSubmissionHk: "",
+      groupDiscount: false,
+    },
+    {
+      id: "premium",
+      name: { en: "Premium", zh: "国际生专享" },
+      line: {
+        en: "For international students: everything in Precision, on fresh roles from employers that sponsor visas.",
+        zh: "包含精准版全部内容：新发布、直接雇主、支持签证的岗位。",
+      },
+      priceUsdPerSubmission: 4.5,
+      priceUsdPerSubmissionHk: 5.25,
+      groupDiscount: false,
+    },
+  ],
+  pricing: {
+    packs: { us: [60, 170, 280], hk: [40, 90, 130] },
+    group2Discount: 10,
+    group3Discount: 25,
+    extras: {
+      referral: 33,
+      freshCombo: [
+        { submissions: 110, referrals: 11, priceUsd: 410 },
+        { submissions: 210, referrals: 16, priceUsd: 720.50 },
+        { submissions: 310, referrals: 21, priceUsd: "" },
+      ],
+      atsResume: 17,
+      coverLetter: 8.5,
+    },
+  },
   refundTime: "7 sample days",
   counters: { offers: 1, interviews: 2, referralsAgreed: null, studentsServed: 4 },
   countersCaption: "Sample caption · December 2026",

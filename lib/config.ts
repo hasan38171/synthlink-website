@@ -2,6 +2,7 @@ import siteConfig from "@/site.config";
 import emptyConfig from "@/tests/fixtures/empty.config";
 import sampleConfig from "@/tests/fixtures/sample.config";
 import type { SiteConfig } from "./config-types";
+import { whatsappLink } from "./whatsapp";
 
 /**
  * The config the site renders with. CI sets SITE_CONFIG_FIXTURE=empty|sample
@@ -35,12 +36,7 @@ export const config: SiteConfig = {
 export const SITE_URL = "https://synthlinkglobal.com";
 
 /** wa.me link, or "" when no number is set. */
-export function whatsappUrl(message = config.whatsappMessage): string {
-  const digits = config.whatsappNumber.replace(/\D/g, "");
-  if (!digits) return "";
-  const text = trim(message);
-  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ""}`;
-}
+export const whatsappUrl = (message = config.whatsappMessage) => whatsappLink(config.whatsappNumber, message ?? "");
 
 export const hasWhatsapp = () => whatsappUrl() !== "";
 export const hasWechat = () => config.wechatId !== "" || config.wechatQrImage !== "" || config.wecomContactUrl !== "";

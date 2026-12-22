@@ -1,47 +1,30 @@
-import type { PricingConfig } from "./config-types";
+import type { LevelConfig, Market, PricingConfig } from "./config-types";
 
 /**
- * Price maths. Everything on the site comes from `pricing` in site.config.ts and is
+ * Price maths. Everything on the site comes from `levels` and `pricing` in site.config.ts and is
  * calculated here, in whole cents, so no page ever shows a rounding error.
- * (No "@/" imports: scripts/check-pricing.mjs loads this file directly in Node.)
+ * (No "@/" imports: the check scripts load this file directly in Node.)
  */
-export type PlanKey = "solo" | "group2" | "group3";
 
-export type PlanPrice = {
-  key: PlanKey;
-  students: number;
-  discount: number;
-  /** Price of one submission, in cents, rounded. */
-  unit: number;
-  /** Price of the minimum order for one student, in cents. */
-  minimumTotal: number;
-};
-
-const cents = (dollars: number) => Math.round(dollars * 100);
-
-export function planPrices(p: PricingConfig): Record<PlanKey, PlanPrice> {
-  const plan = (key: PlanKey, students: number, discount: number): PlanPrice => {
-    const unit = Math.round((cents(p.perSubmission) * (100 - discount)) / 100);
-    return { key, students, discount, unit, minimumTotal: unit * p.minimum };
-  };
-  return {
-    solo: plan("solo", 1, 0),
-    group2: plan("group2", 2, p.group2Discount),
-    group3: plan("group3", 3, p.group3Discount),
-  };
+/** Config price in dollars → cents; null when it is empty or not a price ("Price on request"). */
+export function toCents(value: number | string): number | null {
+  const n = typeof value === "number" ? value : Number(value.trim() || Number.NaN);
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
 }
+
+/** Price of one submission in cents, or null. */
+export const levelUnit = (level: LevelConfig, market: Market) => toCents(market === "hk" ? level.priceUsdPerSubmissionHk : level.priceUsdPerSubmission);
+
+/** Smallest pack of a market: the smallest order. */
+export const minimumOrder = (p: PricingConfig, market: Market) => Math.min(...p.packs[market]);
+
+export const discounted = (unit: number, percent: number) => Math.round((unit * (100 - percent)) / 100);
 
 /** Refund = what was paid − submissions made × the price paid per submission. */
 export function refund(unit: number, bought: number, made: number) {
   const paid = unit * bought;
   const used = unit * made;
   return { bought, made, unit, paid, used, refund: paid - used };
-}
-
-/** Premium price per submission in cents, or null when it is not set ("Price on request"). */
-export function premiumUnit(p: PricingConfig): number | null {
-  const n = typeof p.premiumPerSubmission === "number" ? p.premiumPerSubmission : Number.parseFloat(p.premiumPerSubmission);
-  return Number.isFinite(n) && n > 0 ? cents(n) : null;
 }
 
 /** 120 → "$1.20" */

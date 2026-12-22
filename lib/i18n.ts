@@ -28,7 +28,7 @@ export type Chrome = {
   footerCols: Array<{ title: string; links: NavItem[] }>;
   disclaimer: string;
   chat: string;
-  chatAria: string;
+  chatClose: string;
   contactHref: string;
 };
 
@@ -77,9 +77,9 @@ function enChrome(): Chrome {
         title: "Services",
         links: [
           { key: "s1", label: "Résumé submission", href: "/services#services" },
-          { key: "s2", label: "Internal referral", href: "/services#services" },
-          { key: "s3", label: "ATS résumé + cover letter", href: "/services#services" },
-          { key: "s4", label: "Packages", href: "/services#packages" },
+          { key: "s2", label: "Internal referral", href: "/services#referral" },
+          { key: "s3", label: "ATS résumé + cover letter", href: "/services#documents" },
+          { key: "s4", label: "Compare the levels", href: "/services#compare" },
           { key: "s5", label: "Pricing", href: routes.pricing },
         ],
       },
@@ -100,7 +100,7 @@ function enChrome(): Chrome {
     disclaimer:
       "Company names show where students received referrals, interviews or offers; they do not endorse SynthLink.",
     chat: "Chat with us",
-    chatAria: "Chat with us on WhatsApp",
+    chatClose: "Close",
     contactHref: routes.contact,
   };
 }
@@ -146,7 +146,7 @@ function zhChrome(): Chrome {
           { key: "s1", label: "简历投递", href: "/zh#services" },
           { key: "s2", label: "内推", href: "/zh#services" },
           { key: "s3", label: "ATS 简历与求职信", href: "/zh#services" },
-          { key: "s4", label: "套餐", href: "/zh#packages" },
+          { key: "s4", label: "级别对比", href: "/zh#compare" },
           { key: "s5", label: "价格", href: "/zh#pricing" },
         ],
       },
@@ -166,7 +166,7 @@ function zhChrome(): Chrome {
     ],
     disclaimer: "公司名称仅表示学员获得内推、面试或录用的雇主，不代表其为 SynthLink 背书。",
     chat: "联系我们",
-    chatAria: "通过 WhatsApp 联系我们",
+    chatClose: "关闭",
     contactHref: "/zh#start",
   };
 }

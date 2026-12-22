@@ -1,21 +1,21 @@
 import { PageShell } from "@/components/page-shell";
-import { CompareTable } from "@/components/compare-table";
+import { CompareTable, compareTitle } from "@/components/compare-table";
 import { PricingBlock } from "@/components/pricing-block";
 import { ButtonLink, Container, CtaBand, PageHero, Section, SectionHead } from "@/components/ui";
 import { WhatsAppButton } from "@/components/contact-buttons";
-import { pricingHead } from "@/content/pricing";
+import { pricingTitle, refundLine } from "@/content/pricing";
 import { breadcrumbLd, pageMetadata, submissionOfferLd } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   path: "/pricing",
   title: "Pricing · SynthLink",
-  description: `${pricingHead.en.title}. ${pricingHead.en.sub}`,
+  description: `${pricingTitle.en}, in three levels, for the US and Hong Kong. ${refundLine.en}`,
 });
 
 export default function PricingPage() {
   return (
-    <PageShell current="pricing" jsonLd={[breadcrumbLd([{ name: "Pricing", path: "/pricing" }]), submissionOfferLd()]}>
-      <PageHero eyebrow="Pricing" title={pricingHead.en.title} lead={pricingHead.en.sub} />
+    <PageShell current="pricing" jsonLd={[breadcrumbLd([{ name: "Pricing", path: "/pricing" }]), ...submissionOfferLd()]}>
+      <PageHero eyebrow="Pricing" title={pricingTitle.en} lead="Three levels of résumé submission. Pick your market, then the level that fits." />
 
       <Section id="plans" label="Plans and prices" className="pt-4 pb-14">
         <PricingBlock />
@@ -23,7 +23,7 @@ export default function PricingPage() {
 
       <Section id="compare" className="py-12">
         <Container className="flex flex-col gap-8">
-          <SectionHead title="How we compare" />
+          <SectionHead title={compareTitle.en} />
           <CompareTable />
         </Container>
       </Section>
